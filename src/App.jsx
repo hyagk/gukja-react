@@ -1,6 +1,15 @@
 import { useState } from "react";
 import { regions } from "./regions.js"; // 지역 데이터 (서울, 인천)
 
+// true로 바꾸면 위치와 상관없이 도장이 찍혀요 (다른 기능 시험용)
+const TEST_MODE = false;
+
+// (lat, lng)가 지역 네모 범위(box) 안에 있는지. 화면과 상관없는 도구라서 App 밖에 둬요
+function inBox(lat, lng, box) {
+    return lat >= box.minLat && lat <= box.maxLat
+        && lng >= box.minLng && lng <= box.maxLng;
+}
+
 function App() {
     // 지금 보고 있는 지역. 처음엔 regions[0] (서울)
     // setCurrent(다른 지역)을 부르면 React가 화면을 알아서 다시 그려요
@@ -12,6 +21,9 @@ function App() {
         JSON.parse(localStorage.getItem("stamps") || "{}")
     );
 
+    // 도장 버튼에 잠깐 뜨는 안내 문구 ("위치 확인 중..." 등). 비어 있으면 원래 글자가 보여요
+    const [message, setMessage] = useState("");
+
     // 지금 지역에 도장이 찍혀 있는지
     const stamped = Boolean(stamps[current.id]);
 
@@ -20,12 +32,31 @@ function App() {
     const visited = regions.filter((r) => stamps[r.id]).length;
     const percent = Math.round((visited / regions.length) * 100);
 
-    // 도장 찍기: 지금 지역에 시각을 넣은 새 묶음을 만들어 저장해요
+    // 도장 찍기: 지금 위치가 지역 범위 안이면 시각을 넣은 새 묶음을 만들어 저장해요
     function stamp() {
         if (stamped) return;
-        const next = { ...stamps, [current.id]: new Date().toISOString() };
-        setStamps(next);
-        localStorage.setItem("stamps", JSON.stringify(next));
+        setMessage("위치 확인 중...");
+
+        navigator.geolocation.getCurrentPosition(
+            (pos) => {
+                // pos.coords.latitude, pos.coords.longitude를 한 번에 꺼내요
+                const { latitude, longitude } = pos.coords;
+
+                if (TEST_MODE || inBox(latitude, longitude, current.box)) {
+                    const next = { ...stamps, [current.id]: new Date().toISOString() };
+                    setStamps(next);
+                    localStorage.setItem("stamps", JSON.stringify(next));
+                    setMessage("");
+                } else {
+                    setMessage("아직 도착 전이야!");
+                    setTimeout(() => setMessage(""), 2000);
+                }
+            },
+            () => {
+                setMessage("위치를 못 찾았어");
+                setTimeout(() => setMessage(""), 2000);
+            }
+        );
     }
 
     return (
@@ -72,7 +103,10 @@ function App() {
 
             {/* 아래 버튼: stamped 값에 따라 글자와 잠금이 저절로 바뀌어요 */}
             <div id="bottom">
-                <button onClick={stamp}>{stamped ? "도장!" : "도장 찍기"}</button>
+                {/* 안내 문구가 있으면 그걸, 비어 있으면 원래 글자를 보여줘요 */}
+                <button onClick={stamp}>
+                    {message || (stamped ? "도장!" : "도장 찍기")}
+                </button>
                 <button disabled={!stamped}>스페셜 플레이스</button>
             </div>
         </>
