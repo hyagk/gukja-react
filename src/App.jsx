@@ -1,11 +1,16 @@
 import { useState } from "react";
 import { regions } from "./regions.js"; // 지역 데이터 (서울, 인천)
-import MapScreen from "./MapScreen.jsx"; // 지도 화면
+import { provinces } from "./provinces.js"; // 권역 데이터 (수도권, 강원, ...)
+import CountryMap from "./CountryMap.jsx"; // 전국 지도
+import ProvinceMap from "./ProvinceMap.jsx"; // 권역 지도
 import RegionScreen from "./RegionScreen.jsx"; // 지역 화면
 
 // 전체 관리: 도장 기록, 진행률, 지금 어느 화면인지
 function App() {
-    // 고른 지역. null이면 지도 화면, 지역이 들어 있으면 그 지역 화면을 보여줘요
+    // 고른 권역. null이면 전국 지도
+    const [province, setProvince] = useState(null);
+
+    // 고른 지역. 지역이 들어 있으면 그 지역 화면을 보여줘요
     const [selected, setSelected] = useState(null);
 
     // 도장 기록 묶음: { seoul: "찍은 시각", ... }
@@ -35,7 +40,8 @@ function App() {
                 </div>
             </div>
 
-            {/* selected가 있으면 지역 화면, 없으면 지도 화면 */}
+            {/* selected가 있으면 지역 화면, 없고 province가 있으면 권역 지도, 둘 다 없으면 전국 지도 */}
+            {/* 지역 화면에서 ← 지도를 누르면 selected만 비워져서 권역 지도로 돌아가요 */}
             {selected ? (
                 <RegionScreen
                     region={selected}
@@ -43,8 +49,16 @@ function App() {
                     onStamp={() => saveStamp(selected.id)}
                     onBack={() => setSelected(null)}
                 />
+            ) : province ? (
+                <ProvinceMap
+                    province={province}
+                    regions={regions.filter((r) => r.province === province.id)}
+                    stamps={stamps}
+                    onSelect={setSelected}
+                    onBack={() => setProvince(null)}
+                />
             ) : (
-                <MapScreen regions={regions} stamps={stamps} onSelect={setSelected} />
+                <CountryMap provinces={provinces} regions={regions} stamps={stamps} onSelect={setProvince} />
             )}
         </>
     );

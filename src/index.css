@@ -76,7 +76,14 @@ body {
     border: none; border-radius: 16px; padding: 6px 12px;
 }
 
-/* 지도 화면 (지금은 지역 버튼 목록) */
-#map-screen { padding: 16px; display: grid; gap: 8px; }
-.region { height: 56px; border-radius: 12px; font-size: 16px; border: 1px solid #ccc; background: #eee; }
-.region.visited { background: #9FE1CB; border-color: #1D9E75; } /* 도장 찍은 지역은 초록색 */
+/* 지도 화면 (연습용 SVG 도형) */
+#map-screen { padding: 16px; }
+.region { cursor: pointer; }                                          /* 지역 위에서 손가락 모양 */
+.region polygon { fill: #e5e5e5; stroke: white; stroke-width: 2; }    /* 회색 도형, 흰 경계선 */
+.region polygon.visited { fill: #9FE1CB; }                            /* 도장 찍은 지역은 초록색 */
+.region text { font-size: 10px; text-anchor: middle; pointer-events: none; } /* 글자 가운데를 좌표에 맞추고, 눌러도 도형이 눌리게 해요 */
+
+/* 전국·권역 지도 */
+.region polygon.empty { fill: #f3f3f3; }                 /* 지역이 아직 없는 권역은 더 옅은 회색 */
+.region text.sub { font-size: 8px; fill: #888; }        /* 이름 아래 "0 / 2", "준비 중" */
+#map-back { border: none; background: none; font-size: 14px; padding: 0; } /* "← 전국" 글자 버튼 */

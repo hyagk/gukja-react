@@ -5,6 +5,8 @@ export const regions = [
     {
         id: "seoul",                         // 도장 기록을 저장할 때 쓰는 이름 (stamp-seoul)
         name: "• 서울특별시",                 // 풍경 사진 위에 뜨는 제목
+        shape: "120,40 210,30 240,90 200,140 130,130 100,80", // 지도에 그릴 도형 (x,y 점 여섯 개를 이어요)
+        province: "capital",                 // 속한 권역 (provinces.js의 id)
         photo: "images/seoul.jpg",           // 맨 위 풍경 사진
         credit: "ⓒ한국관광공사-카멜프레스",     // 풍경 사진 출처 (아직 화면에는 안 나와요)
         box: { minLat: 37.41, maxLat: 37.72, minLng: 126.73, maxLng: 127.27 }, // 서울을 감싸는 네모 범위 (위도, 경도)
@@ -40,6 +42,8 @@ export const regions = [
     {
         id: "incheon",
         name: "인천광역시",
+        shape: "20,60 100,80 130,130 110,180 40,170 10,110",  // 서울 왼쪽(서쪽)에 붙은 도형
+        province: "capital",
         photo: "images/incheon.jpg",         // 사진이 아직 없어서 회색으로 나와요
         credit: "",
         box: { minLat: 37.1, maxLat: 38.0, minLng: 124.5, maxLng: 126.8 }, // 백령도 같은 섬까지 들어가게 넓게 잡은 범위

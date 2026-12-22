@@ -1,7 +1,8 @@
 import { useState } from "react";
 
-// true로 바꾸면 위치와 상관없이 도장이 찍혀요 (다른 기능 시험용)
-const TEST_MODE = false;
+// 시험 모드: 내 컴퓨터(localhost:5173)에서 열면 true라서 어디서든 도장이 찍혀요
+// 인터넷 주소(workers.dev)에서 열면 false라서 진짜 위치를 확인해요. 손으로 켜고 끌 필요 없어요
+const TEST_MODE = window.location.hostname === "localhost";
 
 // (lat, lng)가 지역 네모 범위(box) 안에 있는지. 화면과 상관없는 도구라서 컴포넌트 밖에 둬요
 function inBox(lat, lng, box) {
