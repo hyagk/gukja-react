@@ -119,3 +119,8 @@ body {
 
 /* 사진 출처 (작은 회색 글씨, 오른쪽 정렬) */
 .credit { margin: 4px 0 0; font-size: 11px; color: #888; text-align: right; }
+
+/* 스페셜을 찾은 뒤 보여주는 이름과 이야기 */
+#special-story { text-align: left; margin: 12px 0; }
+#special-story h2 { font-size: 18px; margin: 0 0 8px; }
+#special-story p { font-size: 14px; margin: 0 0 6px; }

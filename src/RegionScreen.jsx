@@ -131,7 +131,17 @@ function RegionScreen({ region, stamped, completed, onStamp, onSpecial, onBack }
                         <div id="special-photo" style={{ backgroundImage: `url(${region.special.photo})` }} />
                         {/* 사진 출처: credit이 적혀 있을 때만 보여줘요 */}
                         {region.special.credit && <p className="credit">{region.special.credit}</p>}
-                        <p>이 사진 속 장소를 찾아가 봐!</p>
+                        {/* 찾기 전: "찾아가 봐!"만 (이름은 비밀). 찾은 뒤: 장소 이름과 이야기 */}
+                        {completed ? (
+                            <div id="special-story">
+                                <h2>빠바밤~~ 찾았다!! 여기는 {region.special.name}!</h2>
+                                {region.special.story.map((line) => (
+                                    <p key={line}>{line}</p>
+                                ))}
+                            </div>
+                        ) : (
+                            <p>이 사진 속 장소를 찾아가 봐!</p>
+                        )}
                         <button onClick={found}>{specialMsg || (completed ? "완성!" : "찾았다!")}</button>
                     </div>
                 </div>
