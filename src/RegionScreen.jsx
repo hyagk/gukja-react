@@ -21,12 +21,26 @@ function isInside(region, lat, lng) {
     return inBox(lat, lng, region.box);
 }
 
+// 두 점 사이의 거리(m). 지구가 둥근 걸 생각한 공식이에요 (외우지 않아도 돼요)
+function distance(lat1, lng1, lat2, lng2) {
+    const R = 6371000; // 지구 반지름 (m)
+    const rad = (x) => (x * Math.PI) / 180;
+    const a = Math.sin(rad(lat2 - lat1) / 2) ** 2
+        + Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(rad(lng2 - lng1) / 2) ** 2;
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
 // 지역 화면. { } 안의 값들은 App이 넘겨주는 props예요 (C 함수의 매개변수처럼)
-// region: 보여줄 지역, stamped: 도장이 있는지
-// onStamp: 도장 찍혔다고 App에 알리는 함수, onBack: 지도로 돌아가는 함수
-function RegionScreen({ region, stamped, onStamp, onBack }) {
+// region: 보여줄 지역, stamped: 도장이 있는지, completed: 스페셜 플레이스를 찾았는지
+// onStamp: 도장 찍혔다고 App에 알리는 함수, onSpecial: 스페셜을 찾았다고 알리는 함수
+// onBack: 지도로 돌아가는 함수
+function RegionScreen({ region, stamped, completed, onStamp, onSpecial, onBack }) {
     // 도장 버튼에 잠깐 뜨는 안내 문구 ("위치 확인 중..." 등). 비어 있으면 원래 글자가 보여요
     const [message, setMessage] = useState("");
+
+    // 스페셜 사진 창을 띄웠는지, 그 창의 "찾았다!" 버튼에 뜨는 안내 문구
+    const [showSpecial, setShowSpecial] = useState(false);
+    const [specialMsg, setSpecialMsg] = useState("");
 
     // 도장 찍기: 지금 위치가 지역 범위 안이면 App에 알려서 저장하게 해요
     function stamp() {
@@ -50,6 +64,25 @@ function RegionScreen({ region, stamped, onStamp, onBack }) {
                 setMessage("위치를 못 찾았어");
                 setTimeout(() => setMessage(""), 2000);
             }
+        );
+    }
+
+    // 찾았다!: 지금 위치가 스페셜 플레이스에서 200m 안이면 완성. 아니면 남은 거리를 힌트로 보여줘요
+    function found() {
+        if (completed) return;
+        setSpecialMsg("위치 확인 중...");
+        navigator.geolocation.getCurrentPosition(
+            (pos) => {
+                const d = distance(pos.coords.latitude, pos.coords.longitude,
+                                   region.special.lat, region.special.lng);
+                if (TEST_MODE || d <= 200) {
+                    onSpecial();
+                    setSpecialMsg("");
+                } else {
+                    setSpecialMsg(`아직 ${Math.round(d)}m 남았어!`);
+                }
+            },
+            () => setSpecialMsg("위치를 못 찾았어")
         );
     }
 
@@ -84,8 +117,23 @@ function RegionScreen({ region, stamped, onStamp, onBack }) {
                 <button onClick={stamp}>
                     {message || (stamped ? "도장!" : "도장 찍기")}
                 </button>
-                <button disabled={!stamped}>스페셜 플레이스</button>
+                {/* 도장이 있고 스페셜이 정해진 지역만 열려요 */}
+                <button disabled={!stamped || !region.special} onClick={() => setShowSpecial(true)}>
+                    {completed ? "완성!" : region.special ? "스페셜 플레이스" : "준비 중"}
+                </button>
             </div>
+
+            {/* 스페셜 사진 창: showSpecial이 참일 때만 그려요 */}
+            {/* 바깥(어두운 부분)을 누르면 닫히고, 카드 안은 stopPropagation()으로 막아서 안 닫혀요 */}
+            {showSpecial && (
+                <div id="special-overlay" onClick={() => setShowSpecial(false)}>
+                    <div id="special-card" onClick={(e) => e.stopPropagation()}>
+                        <div id="special-photo" style={{ backgroundImage: `url(${region.special.photo})` }} />
+                        <p>이 사진 속 장소를 찾아가 봐!</p>
+                        <button onClick={found}>{specialMsg || (completed ? "완성!" : "찾았다!")}</button>
+                    </div>
+                </div>
+            )}
         </>
     );
 }

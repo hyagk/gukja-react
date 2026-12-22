@@ -43,15 +43,16 @@ const boxPath = geoPath(
 // ===== 화면 =====
 
 // 권역 지도: 그 권역의 진짜 경계를 그리고, 누르면 지역 화면으로 가요
-// province: 고른 권역, regions: 그 권역의 지역들, stamps: 도장 기록
+// province: 고른 권역, regions: 그 권역의 지역들, stamps: 도장 기록, specials: 완성 기록
 // onSelect: 지역을 골랐다고 App에 알리는 함수, onBack: 전국 지도로 돌아가는 함수
-function ProvinceMap({ province, regions, stamps, onSelect, onBack }) {
+function ProvinceMap({ province, regions, stamps, specials, onSelect, onBack }) {
     // 지역 하나의 색(class)과 누르면 열릴 지역을 정해요. 본 지도와 섬 상자가 같이 써요
     function look(id) {
         const region = regions.find((r) => r.id === id); // regions.js에 이 지역이 있는지
-        // 데이터가 없는 지역은 연한 회색(empty), 도장 찍은 지역은 초록색(visited)
+        // 데이터가 없는 지역은 연한 회색(empty)
+        // 완성한 지역은 진한 초록(complete)이 먼저, 도장만 찍은 지역은 초록(visited)
         let cls = "empty";
-        if (region) cls = stamps[id] ? "visited" : "";
+        if (region) cls = specials[id] ? "complete" : stamps[id] ? "visited" : "";
         return { region, cls };
     }
 

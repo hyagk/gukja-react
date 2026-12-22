@@ -19,6 +19,11 @@ function App() {
         JSON.parse(localStorage.getItem("stamps") || "{}")
     );
 
+    // 완성 기록 묶음 (스페셜 플레이스를 찾은 지역): 도장과 똑같은 방식이에요
+    const [specials, setSpecials] = useState(() =>
+        JSON.parse(localStorage.getItem("specials") || "{}")
+    );
+
     // 진행률: 도장이 있는 지역만 골라(filter) 세고, 전체로 나눠 퍼센트를 만들어요
     const visited = regions.filter((r) => stamps[r.id]).length;
     const percent = Math.round((visited / regions.length) * 100);
@@ -28,6 +33,13 @@ function App() {
         const next = { ...stamps, [id]: new Date().toISOString() };
         setStamps(next);
         localStorage.setItem("stamps", JSON.stringify(next));
+    }
+
+    // 완성 저장: saveStamp와 같고, specials에 저장해요
+    function saveSpecial(id) {
+        const next = { ...specials, [id]: new Date().toISOString() };
+        setSpecials(next);
+        localStorage.setItem("specials", JSON.stringify(next));
     }
 
     return (
@@ -46,7 +58,9 @@ function App() {
                 <RegionScreen
                     region={selected}
                     stamped={Boolean(stamps[selected.id])}
+                    completed={Boolean(specials[selected.id])}
                     onStamp={() => saveStamp(selected.id)}
+                    onSpecial={() => saveSpecial(selected.id)}
                     onBack={() => setSelected(null)}
                 />
             ) : province ? (
@@ -54,6 +68,7 @@ function App() {
                     province={province}
                     regions={regions.filter((r) => r.province === province.id)}
                     stamps={stamps}
+                    specials={specials}
                     onSelect={setSelected}
                     onBack={() => setProvince(null)}
                 />
