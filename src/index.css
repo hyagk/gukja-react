@@ -116,3 +116,6 @@ body {
     background: #ddd center / cover; /* 사진이 없으면 연회색 */
 }
 #special-card button { width: 100%; height: 48px; border-radius: 12px; font-size: 16px; }
+
+/* 사진 출처 (작은 회색 글씨, 오른쪽 정렬) */
+.credit { margin: 4px 0 0; font-size: 11px; color: #888; text-align: right; }

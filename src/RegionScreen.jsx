@@ -129,6 +129,8 @@ function RegionScreen({ region, stamped, completed, onStamp, onSpecial, onBack }
                 <div id="special-overlay" onClick={() => setShowSpecial(false)}>
                     <div id="special-card" onClick={(e) => e.stopPropagation()}>
                         <div id="special-photo" style={{ backgroundImage: `url(${region.special.photo})` }} />
+                        {/* 사진 출처: credit이 적혀 있을 때만 보여줘요 */}
+                        {region.special.credit && <p className="credit">{region.special.credit}</p>}
                         <p>이 사진 속 장소를 찾아가 봐!</p>
                         <button onClick={found}>{specialMsg || (completed ? "완성!" : "찾았다!")}</button>
                     </div>
