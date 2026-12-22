@@ -67,7 +67,7 @@ function RegionScreen({ region, stamped, completed, onStamp, onSpecial, onBack }
         );
     }
 
-    // 찾았다!: 지금 위치가 스페셜 플레이스에서 200m 안이면 완성. 아니면 남은 거리를 힌트로 보여줘요
+    // 찾았다!: 지금 위치가 스페셜 플레이스에서 인증 반지름(기본 200m) 안이면 완성. 아니면 남은 거리를 힌트로 보여줘요
     function found() {
         if (completed) return;
         setSpecialMsg("위치 확인 중...");
@@ -75,7 +75,9 @@ function RegionScreen({ region, stamped, completed, onStamp, onSpecial, onBack }
             (pos) => {
                 const d = distance(pos.coords.latitude, pos.coords.longitude,
                                    region.special.lat, region.special.lng);
-                if (TEST_MODE || d <= 200) {
+                // 인증 반지름: 장소에 radius가 있으면 그 값, 없으면 200m (??는 "값이 없으면 뒤의 것")
+                const limit = region.special.radius ?? 200;
+                if (TEST_MODE || d <= limit) {
                     onSpecial();
                     setSpecialMsg("");
                 } else {
