@@ -15,6 +15,11 @@ function App() {
     // 지금 지역에 도장이 찍혀 있는지
     const stamped = Boolean(stamps[current.id]);
 
+    // 진행률: 도장이 있는 지역만 골라(filter) 세고, 전체로 나눠 퍼센트를 만들어요
+    // stamps가 바뀌면 React가 다시 그리면서 이 값도 저절로 다시 계산돼요
+    const visited = regions.filter((r) => stamps[r.id]).length;
+    const percent = Math.round((visited / regions.length) * 100);
+
     // 도장 찍기: 지금 지역에 시각을 넣은 새 묶음을 만들어 저장해요
     function stamp() {
         if (stamped) return;
@@ -25,6 +30,14 @@ function App() {
 
     return (
         <>
+            {/* 맨 위 진행률 바: 초록색이 percent만큼 차올라요 */}
+            <div id="top">
+                <span id="progress-label">{percent}%</span>
+                <div id="bar">
+                    <div id="bar-fill" style={{ width: `${percent}%` }} />
+                </div>
+            </div>
+
             {/* 지역 바꾸는 버튼: 지역 수만큼 버튼을 만들어요 */}
             <div id="switch">
                 {regions.map((region) => (

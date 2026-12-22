@@ -63,7 +63,7 @@ body {
 }
 #bar-fill {
     height: 100%;
-    width: 0;               /* 처음엔 0%. app.js가 방문 비율만큼 늘려요 */
+    width: 0;               /* 처음엔 0%. App.jsx가 방문 비율만큼 늘려요 */
     background: #1D9E75;    /* 초록색으로 차오르는 부분 */
     transition: width 0.4s; /* 길이가 바뀔 때 0.4초 동안 부드럽게 움직여요 */
 }
