@@ -6,6 +6,23 @@ function App() {
     // setCurrent(다른 지역)을 부르면 React가 화면을 알아서 다시 그려요
     const [current, setCurrent] = useState(regions[0]);
 
+    // 도장 기록 묶음: { seoul: "찍은 시각", ... }
+    // 처음 열 때 한 번만 localStorage에서 꺼내 와요
+    const [stamps, setStamps] = useState(() =>
+        JSON.parse(localStorage.getItem("stamps") || "{}")
+    );
+
+    // 지금 지역에 도장이 찍혀 있는지
+    const stamped = Boolean(stamps[current.id]);
+
+    // 도장 찍기: 지금 지역에 시각을 넣은 새 묶음을 만들어 저장해요
+    function stamp() {
+        if (stamped) return;
+        const next = { ...stamps, [current.id]: new Date().toISOString() };
+        setStamps(next);
+        localStorage.setItem("stamps", JSON.stringify(next));
+    }
+
     return (
         <>
             {/* 지역 바꾸는 버튼: 지역 수만큼 버튼을 만들어요 */}
@@ -39,6 +56,12 @@ function App() {
                     </li>
                 ))}
             </ol>
+
+            {/* 아래 버튼: stamped 값에 따라 글자와 잠금이 저절로 바뀌어요 */}
+            <div id="bottom">
+                <button onClick={stamp}>{stamped ? "도장!" : "도장 찍기"}</button>
+                <button disabled={!stamped}>스페셜 플레이스</button>
+            </div>
         </>
     );
 }
