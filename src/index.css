@@ -67,3 +67,16 @@ body {
     background: #1D9E75;    /* 초록색으로 차오르는 부분 */
     transition: width 0.4s; /* 길이가 바뀔 때 0.4초 동안 부드럽게 움직여요 */
 }
+
+/* 지역 화면의 "← 지도" 버튼: 풍경 사진 왼쪽 위에 띄워요 */
+#hero { position: relative; } /* #back을 사진 기준으로 놓으려고 필요해요 */
+#back {
+    position: absolute; top: 12px; left: 12px;
+    background: rgba(0, 0, 0, 0.4); color: white; /* 반투명 검정 바탕에 흰 글씨 */
+    border: none; border-radius: 16px; padding: 6px 12px;
+}
+
+/* 지도 화면 (지금은 지역 버튼 목록) */
+#map-screen { padding: 16px; display: grid; gap: 8px; }
+.region { height: 56px; border-radius: 12px; font-size: 16px; border: 1px solid #ccc; background: #eee; }
+.region.visited { background: #9FE1CB; border-color: #1D9E75; } /* 도장 찍은 지역은 초록색 */
