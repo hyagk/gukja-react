@@ -94,10 +94,6 @@ body {
 .region path.empty { fill: #f3f3f3; }                   /* regions.js에 아직 없는 지역은 더 옅은 회색 */
 .region path ~ text { font-size: 7px; }                 /* 경기도는 칸이 작은 곳이 많아서 글자를 작게 */
 
-/* 수도권 지도 왼쪽 위 먼 섬 상자 */
-.region rect.inset { fill: white; stroke: #999; stroke-width: 1; stroke-dasharray: 3 2; } /* 흰 바탕에 점선 테두리 */
-.region text.inset-label { font-size: 6px; fill: #888; }                                 /* 상자 아래 작은 이름 */
-
 /* 스페셜 플레이스까지 완성한 지역은 진한 초록 */
 .region path.complete { fill: #0F6E56; }
 
