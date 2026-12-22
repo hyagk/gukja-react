@@ -87,3 +87,9 @@ body {
 .region polygon.empty { fill: #f3f3f3; }                 /* 지역이 아직 없는 권역은 더 옅은 회색 */
 .region text.sub { font-size: 8px; fill: #888; }        /* 이름 아래 "0 / 2", "준비 중" */
 #map-back { border: none; background: none; font-size: 14px; padding: 0; } /* "← 전국" 글자 버튼 */
+
+/* 권역 지도 (진짜 경계, <path>). 전국 지도는 아직 <polygon>이라 위 규칙도 그대로 둬요 */
+.region path { fill: #e5e5e5; stroke: white; stroke-width: 1; }
+.region path.visited { fill: #9FE1CB; }                 /* 도장 찍은 지역은 초록색 */
+.region path.empty { fill: #f3f3f3; }                   /* regions.js에 아직 없는 지역은 더 옅은 회색 */
+.region path ~ text { font-size: 7px; }                 /* 경기도는 칸이 작은 곳이 많아서 글자를 작게 */

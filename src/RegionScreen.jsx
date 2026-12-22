@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { geoContains } from "d3-geo";
+import capital from "./data/capital.json"; // 수도권 33개 지역의 진짜 경계
 
 // 시험 모드: 내 컴퓨터(localhost:5173)에서 열면 true라서 어디서든 도장이 찍혀요
 // 인터넷 주소(workers.dev)에서 열면 false라서 진짜 위치를 확인해요. 손으로 켜고 끌 필요 없어요
@@ -8,6 +10,15 @@ const TEST_MODE = window.location.hostname === "localhost";
 function inBox(lat, lng, box) {
     return lat >= box.minLat && lat <= box.maxLat
         && lng >= box.minLng && lng <= box.maxLng;
+}
+
+// (lat, lng)가 지역의 진짜 경계 안에 있는지
+// 경계 데이터가 없는 지역은 예전처럼 네모(box)로 확인해요 (다른 권역을 만들기 전까지 쓰는 안전장치)
+function isInside(region, lat, lng) {
+    const feature = capital.features.find((f) => f.properties.id === region.id);
+    // 주의: 지도 데이터는 [경도, 위도] 순서예요. 바꿔 쓰면 엉뚱한 바다를 가리켜요
+    if (feature) return geoContains(feature, [lng, lat]);
+    return inBox(lat, lng, region.box);
 }
 
 // 지역 화면. { } 안의 값들은 App이 넘겨주는 props예요 (C 함수의 매개변수처럼)
@@ -27,7 +38,7 @@ function RegionScreen({ region, stamped, onStamp, onBack }) {
                 // pos.coords.latitude, pos.coords.longitude를 한 번에 꺼내요
                 const { latitude, longitude } = pos.coords;
 
-                if (TEST_MODE || inBox(latitude, longitude, region.box)) {
+                if (TEST_MODE || isInside(region, latitude, longitude)) {
                     onStamp();
                     setMessage("");
                 } else {
