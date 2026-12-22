@@ -1,0 +1,10 @@
+{
+  "name": "gukja-react",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    // npm run build가 만든 dist 폴더를 올려요
+    "directory": "./dist",
+    // 어떤 주소로 들어와도 index.html을 보여줘요 (React는 페이지가 하나라서)
+    "not_found_handling": "single-page-application"
+  }
+}
