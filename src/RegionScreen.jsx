@@ -133,6 +133,8 @@ function RegionScreen({ region, stamped, completed, onStamp, onSpecial, onBack }
                         <div id="special-photo" style={{ backgroundImage: `url(${region.special.photo})` }} />
                         {/* 사진 출처: credit이 적혀 있을 때만 보여줘요 */}
                         {region.special.credit && <p className="credit">{region.special.credit}</p>}
+                        {/* 가기 전에 알아 둘 안내 (예: 겨울 휴장). note가 있을 때만 보여줘요 */}
+                        {region.special.note && <p className="note">{region.special.note}</p>}
                         {/* 찾기 전: "찾아가 봐!"만 (이름은 비밀). 찾은 뒤: 장소 이름과 이야기 */}
                         {completed ? (
                             <div id="special-story">

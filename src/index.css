@@ -120,3 +120,6 @@ body {
 #special-story { text-align: left; margin: 12px 0; }
 #special-story h2 { font-size: 18px; margin: 0 0 8px; }
 #special-story p { font-size: 14px; margin: 0 0 6px; }
+
+/* 스페셜 사진 창의 안내 (예: 겨울 휴장) */
+.note { margin: 8px 0 0; padding: 6px 10px; font-size: 13px; color: #8a5a00; background: #fff4dc; border-radius: 8px; }
