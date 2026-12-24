@@ -77,7 +77,8 @@ async function save(url, file, width) {
   return "images/" + path.basename(target);
 }
 
-const capital = JSON.parse(fs.readFileSync(path.join(ROOT, "src", "data", "capital.json"), "utf8"));
+// 경계 확인은 도장 확인과 같은 정밀 경계로 해요 (바닷가 규칙은 빼고, 경계 안인지만 봐요)
+const capital = JSON.parse(fs.readFileSync(path.join(ROOT, "src", "data", "capital-precise.json"), "utf8"));
 function insideRegion(id, lat, lng) {
   const f = capital.features.find(x => x.properties.id === id);
   return f ? geoContains(f, [lng, lat]) : null;
@@ -115,15 +116,20 @@ function q(s) { return JSON.stringify(s ?? ""); }
 
 async function main() {
   if (!KEY) throw new Error(".env에 TOURAPI_KEY가 없어요.");
-  // 확인만 하기: npm run tour -- --check 용인 와우정사 장욱진고택
-  // 첫 단어는 지역 이름(주소에 들어가는 말), 나머지는 장소 이름. 사진은 받지 않아요.
+  // 확인만 하기: npm run tour -- --check 용인 yongin 와우정사 "장욱진 고택"
+  // 첫 단어는 지역 이름(주소에 들어가는 말), 둘째는 capital.json의 id(경계 확인용, 빼도 돼요),
+  // 나머지는 장소 이름. 사진은 받지 않고 제1유형 개수만 세요.
   if (process.argv[2] === "--check") {
-    const [area, ...names] = process.argv.slice(3);
+    let [area, ...names] = process.argv.slice(3);
+    let id = null;
+    if (capital.features.some(f => f.properties.id === names[0])) id = names.shift();
     for (const name of names) {
       const item = await find(name, area);
       if (!item) { console.log(`${name} → 못 찾음`); continue; }
       const { ok, dropped } = await photos(item);
-      console.log(`${name} → "${item.title}" ${item.addr1 ?? ""} | ${round(item.mapy)}, ${round(item.mapx)} | 제1유형 ${ok.length}장, 버림 ${dropped.length}장`);
+      const lat = round(item.mapy), lng = round(item.mapx);
+      const inside = id ? ` | 경계 안: ${insideRegion(id, lat, lng)}` : "";
+      console.log(`${name} → "${item.title}" ${item.addr1 ?? ""} | ${lat}, ${lng}${inside} | 제1유형 ${ok.length}장, 버림 ${dropped.length}장`);
     }
     return;
   }

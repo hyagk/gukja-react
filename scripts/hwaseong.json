@@ -1,0 +1,13 @@
+{
+  "id": "hwaseong",
+  "province": "capital",
+  "name": "화성시",
+  "area": "화성",
+  "landscape": { "name": "화성 풍경", "keyword": "전곡항", "file": "hwaseong", "pick": 10 },
+  "places": [
+    { "name": "융건릉", "keyword": "화성 융건릉", "file": "hwaseong-yunggeonneung", "pick": 0 },
+    { "name": "제부도", "file": "hwaseong-jebudo", "pick": 3 },
+    { "name": "전곡항", "file": "hwaseong-jeongok", "pick": 0 }
+  ],
+  "special": { "name": "고정리 공룡알화석산지", "keyword": "화성 고정리 공룡알 화석산지", "file": "hwaseong-special", "pick": 7, "radius": 500 }
+}

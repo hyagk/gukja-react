@@ -1,6 +1,11 @@
 import { useState } from "react";
 import { geoContains } from "d3-geo";
-import capital from "./data/capital.json"; // 수도권 33개 지역의 진짜 경계
+// 도장 확인용 정밀 경계는 data/capital-precise.json이에요 (지도 그리기는 가벼운 capital.json을 따로 써요)
+// 해안선이 복잡한 곳(섬, 항구)도 정확하게 들어오도록 덜 줄인 파일이라 조금 무거워서,
+// 처음부터 싣지 않고 "도장 찍기"를 누를 때 불러와요 (import()는 "필요할 때 불러오기")
+function loadPrecise() {
+    return import("./data/capital-precise.json").then((m) => m.default);
+}
 
 // 시험 모드: 내 컴퓨터(localhost:5173)에서 열면 true라서 어디서든 도장이 찍혀요
 // 인터넷 주소(workers.dev)에서 열면 false라서 진짜 위치를 확인해요. 손으로 켜고 끌 필요 없어요
@@ -12,13 +17,53 @@ function inBox(lat, lng, box) {
         && lng >= box.minLng && lng <= box.maxLng;
 }
 
+// 바닷가 너그러움: 어느 지역 경계에도 안 들어가는 곳(갯벌, 간척지, 방파제)에서
+// 가장 가까운 지역이 이 거리(m) 안이면 그 지역으로 쳐 줘요
+const SHORE_LIMIT = 1500;
+
+// 점에서 지역 경계선까지 가장 가까운 거리(m). 가까운 거리라 지구를 평평하게 보고 계산해요
+function edgeDistance(feature, lat, lng) {
+    const kx = 111320 * Math.cos((lat * Math.PI) / 180); // 경도 1도 = 몇 m
+    const ky = 110540;                                    // 위도 1도 = 몇 m
+    const g = feature.geometry;
+    const polygons = g.type === "Polygon" ? [g.coordinates] : g.coordinates;
+    let best = Infinity;
+    for (const rings of polygons) {
+        for (const ring of rings) {
+            for (let i = 1; i < ring.length; i++) {
+                // 내 위치를 (0, 0)으로 놓고, 선분 a-b까지의 거리를 재요
+                const ax = (ring[i - 1][0] - lng) * kx, ay = (ring[i - 1][1] - lat) * ky;
+                const bx = (ring[i][0] - lng) * kx, by = (ring[i][1] - lat) * ky;
+                const dx = bx - ax, dy = by - ay;
+                const t = Math.max(0, Math.min(1, -(ax * dx + ay * dy) / (dx * dx + dy * dy || 1)));
+                best = Math.min(best, Math.hypot(ax + t * dx, ay + t * dy));
+            }
+        }
+    }
+    return best;
+}
+
 // (lat, lng)가 지역의 진짜 경계 안에 있는지
 // 경계 데이터가 없는 지역은 예전처럼 네모(box)로 확인해요 (다른 권역을 만들기 전까지 쓰는 안전장치)
-function isInside(region, lat, lng) {
+// capital: 정밀 경계 데이터 (loadPrecise()로 불러온 것)
+function isInside(capital, region, lat, lng) {
     const feature = capital.features.find((f) => f.properties.id === region.id);
+    if (!feature) return inBox(lat, lng, region.box);
+
     // 주의: 지도 데이터는 [경도, 위도] 순서예요. 바꿔 쓰면 엉뚱한 바다를 가리켜요
-    if (feature) return geoContains(feature, [lng, lat]);
-    return inBox(lat, lng, region.box);
+    if (geoContains(feature, [lng, lat])) return true;
+
+    // 다른 지역 안이면 당연히 아니에요
+    if (capital.features.some((f) => geoContains(f, [lng, lat]))) return false;
+
+    // 어느 지역에도 안 들어가는 바닷가라면, 가장 가까운 지역이 이 지역이고 가까울 때만 인정해요
+    let nearest = null;
+    let nearestDist = Infinity;
+    for (const f of capital.features) {
+        const d = edgeDistance(f, lat, lng);
+        if (d < nearestDist) { nearest = f; nearestDist = d; }
+    }
+    return nearest === feature && nearestDist <= SHORE_LIMIT;
 }
 
 // 두 점 사이의 거리(m). 지구가 둥근 걸 생각한 공식이에요 (외우지 않아도 돼요)
@@ -48,11 +93,13 @@ function RegionScreen({ region, stamped, completed, onStamp, onSpecial, onBack }
         setMessage("위치 확인 중...");
 
         navigator.geolocation.getCurrentPosition(
-            (pos) => {
+            async (pos) => {
                 // pos.coords.latitude, pos.coords.longitude를 한 번에 꺼내요
                 const { latitude, longitude } = pos.coords;
+                // 정밀 경계를 불러올 때까지 기다려요 (await는 "끝날 때까지 기다리기")
+                const capital = TEST_MODE ? null : await loadPrecise();
 
-                if (TEST_MODE || isInside(region, latitude, longitude)) {
+                if (TEST_MODE || isInside(capital, region, latitude, longitude)) {
                     onStamp();
                     setMessage("");
                 } else {

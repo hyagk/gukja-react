@@ -1,0 +1,13 @@
+{
+  "id": "yangpyeong",
+  "province": "capital",
+  "name": "양평군",
+  "area": "양평",
+  "landscape": { "name": "양평 풍경", "keyword": "세미원", "file": "yangpyeong", "pick": 4 },
+  "places": [
+    { "name": "두물머리", "keyword": "양평 두물머리", "file": "yangpyeong-dumulmeori", "pick": 0 },
+    { "name": "세미원", "file": "yangpyeong-semiwon", "pick": 3 },
+    { "name": "용문사", "keyword": "양평 용문사 은행나무", "file": "yangpyeong-yongmunsa", "pick": 0 }
+  ],
+  "special": { "name": "황순원문학촌 소나기마을", "keyword": "양평 황순원문학촌 소나기마을", "file": "yangpyeong-special", "pick": 9, "radius": 300 }
+}

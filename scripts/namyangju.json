@@ -1,0 +1,13 @@
+{
+  "id": "namyangju",
+  "province": "capital",
+  "name": "남양주시",
+  "area": "남양주",
+  "landscape": { "name": "남양주 풍경", "keyword": "물의 정원", "file": "namyangju", "pick": 0 },
+  "places": [
+    { "name": "정약용유적지", "keyword": "정약용유적지(남양주)", "file": "namyangju-dasan", "pick": 4 },
+    { "name": "물의정원", "keyword": "물의 정원", "file": "namyangju-garden", "pick": 11 },
+    { "name": "봉선사", "keyword": "봉선사(남양주)", "file": "namyangju-bongseonsa", "pick": 8 }
+  ],
+  "special": { "name": "화도푸른물센터 피아노폭포", "file": "namyangju-special", "pick": 2, "radius": 300 }
+}
