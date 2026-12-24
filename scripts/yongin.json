@@ -1,0 +1,13 @@
+{
+  "id": "yongin",
+  "province": "capital",
+  "name": "용인",
+  "area": "용인",
+  "landscape": { "name": "용인 풍경", "keyword": "석성산", "file": "yongin", "pick": 1 },
+  "places": [
+    { "name": "한국민속촌", "file": "yongin-folk" },
+    { "name": "백남준아트센터", "file": "yongin-nam-june-paik" },
+    { "name": "기흥호수공원", "file": "yongin-giheung" }
+  ],
+  "special": { "name": "석포숲공원", "file": "yongin-special", "radius": 500 }
+}
