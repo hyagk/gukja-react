@@ -1,0 +1,13 @@
+{
+  "id": "seongnam",
+  "province": "capital",
+  "name": "성남시",
+  "area": "성남",
+  "landscape": { "name": "성남 풍경", "keyword": "낙생대공원", "file": "seongnam", "pick": 4 },
+  "places": [
+    { "name": "모란민속5일장", "keyword": "모란민속5일장", "file": "seongnam-moran", "pick": 0 },
+    { "name": "낙생대공원", "keyword": "낙생대공원", "file": "seongnam-nakseongdae", "pick": 2 },
+    { "name": "한생연 마이크로과학관", "keyword": "한생연 마이크로과학관", "file": "seongnam-micro", "pick": 3 }
+  ],
+  "special": { "name": "율동공원", "keyword": "율동공원", "file": "seongnam-special", "pick": 0, "radius": 500 }
+}

@@ -1,0 +1,13 @@
+{
+  "id": "gwangju-gyeonggi",
+  "province": "capital",
+  "name": "광주시",
+  "area": "광주",
+  "landscape": { "name": "광주 풍경", "keyword": "남한산성 탐방로", "file": "gwangju-gyeonggi", "pick": 3 },
+  "places": [
+    { "name": "남한산성 수어장대", "keyword": "남한산성 수어장대", "file": "gwangju-gyeonggi-sueojangdae", "pick": 0 },
+    { "name": "경안천습지생태공원", "keyword": "경안천 습지생태공원", "file": "gwangju-gyeonggi-wetland", "pick": 1 },
+    { "name": "팔당물안개공원", "keyword": "팔당물안개공원", "file": "gwangju-gyeonggi-paldang", "pick": 2 }
+  ],
+  "special": { "name": "분원백자자료관", "keyword": "분원백자자료관", "file": "gwangju-gyeonggi-special", "pick": 1, "radius": 200 }
+}

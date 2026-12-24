@@ -1,0 +1,13 @@
+{
+  "id": "icheon",
+  "province": "capital",
+  "name": "이천시",
+  "area": "이천",
+  "landscape": { "name": "이천 풍경", "keyword": "설봉공원", "file": "icheon", "pick": 0 },
+  "places": [
+    { "name": "설봉공원", "keyword": "설봉공원", "file": "icheon-seolbong", "pick": 3 },
+    { "name": "산수유마을", "keyword": "이천 산수유마을", "file": "icheon-sansuyu", "pick": 7 },
+    { "name": "이천농업테마공원", "keyword": "이천농업테마공원", "file": "icheon-farm", "pick": 5 }
+  ],
+  "special": { "name": "사기막골 도예촌", "keyword": "사기막골 도예촌", "file": "icheon-special", "pick": 7, "radius": 300 }
+}
