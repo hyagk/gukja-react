@@ -9,5 +9,5 @@
     { "name": "제부도", "file": "hwaseong-jebudo", "pick": 3 },
     { "name": "전곡항", "file": "hwaseong-jeongok", "pick": 0 }
   ],
-  "special": { "name": "고정리 공룡알화석산지", "keyword": "화성 고정리 공룡알 화석산지", "file": "hwaseong-special", "pick": 7, "radius": 500 }
+  "special": { "name": "고정리 공룡알화석산지", "keyword": "화성 고정리 공룡알 화석산지", "file": "hwaseong-special", "pick": 2, "radius": 500 }
 }

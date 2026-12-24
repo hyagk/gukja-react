@@ -7,7 +7,7 @@
   "places": [
     { "name": "한국민속촌", "file": "yongin-folk" },
     { "name": "백남준아트센터", "file": "yongin-nam-june-paik" },
-    { "name": "기흥호수공원", "file": "yongin-giheung" }
+    { "name": "장욱진 고택", "file": "yongin-jang", "pick": 0 }
   ],
-  "special": { "name": "석포숲공원", "file": "yongin-special", "radius": 500 }
+  "special": { "name": "와우정사", "keyword": "와우정사(용인)", "file": "yongin-special", "pick": 1, "radius": 300 }
 }

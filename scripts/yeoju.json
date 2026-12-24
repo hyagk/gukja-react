@@ -9,5 +9,5 @@
     { "name": "신륵사", "keyword": "신륵사(여주)", "file": "yeoju-silleuksa", "pick": 10 },
     { "name": "폰박물관", "keyword": "여주시립 폰박물관", "file": "yeoju-phone", "pick": 9 }
   ],
-  "special": { "name": "강천섬", "keyword": "강천섬유원지", "file": "yeoju-special", "pick": 3, "radius": 500 }
+  "special": { "name": "파사성", "keyword": "여주 파사성", "file": "yeoju-special", "pick": 1, "radius": 400 }
 }
