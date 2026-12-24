@@ -1,0 +1,13 @@
+{
+  "id": "pocheon",
+  "province": "capital",
+  "name": "포천시",
+  "area": "포천",
+  "landscape": { "name": "포천 풍경", "keyword": "포천아트밸리 (한탄강 유네스코 세계지질공원)", "file": "pocheon", "pick": 6 },
+  "places": [
+    { "name": "산정호수", "keyword": "포천 산정호수", "file": "pocheon-sanjeong", "pick": 2 },
+    { "name": "포천아트밸리", "keyword": "포천아트밸리 (한탄강 유네스코 세계지질공원)", "file": "pocheon-artvalley", "pick": 0 },
+    { "name": "국립수목원", "keyword": "국립수목원", "file": "pocheon-arboretum", "pick": 11 }
+  ],
+  "special": { "name": "화적연", "keyword": "화적연 (한탄강 유네스코 세계지질공원)", "file": "pocheon-special", "pick": 2, "radius": 300 }
+}

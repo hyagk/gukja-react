@@ -1,0 +1,13 @@
+{
+  "id": "yeoju",
+  "province": "capital",
+  "name": "여주시",
+  "area": "여주",
+  "landscape": { "name": "여주 풍경", "keyword": "이포보", "file": "yeoju", "pick": 0 },
+  "places": [
+    { "name": "영릉", "keyword": "여주 영릉과 영릉", "file": "yeoju-yeongneung", "pick": 6 },
+    { "name": "신륵사", "keyword": "신륵사(여주)", "file": "yeoju-silleuksa", "pick": 10 },
+    { "name": "폰박물관", "keyword": "여주시립 폰박물관", "file": "yeoju-phone", "pick": 9 }
+  ],
+  "special": { "name": "강천섬", "keyword": "강천섬유원지", "file": "yeoju-special", "pick": 3, "radius": 500 }
+}

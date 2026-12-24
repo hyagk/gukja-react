@@ -1,0 +1,13 @@
+{
+  "id": "anseong",
+  "province": "capital",
+  "name": "안성시",
+  "area": "안성",
+  "landscape": { "name": "안성 풍경", "keyword": "고삼호수", "file": "anseong", "pick": 0 },
+  "places": [
+    { "name": "안성맞춤랜드", "keyword": "안성맞춤랜드", "file": "anseong-matchum", "pick": 5 },
+    { "name": "3·1운동기념관", "keyword": "안성 3·1운동기념관", "file": "anseong-march1", "pick": 0 },
+    { "name": "금광호수 하늘전망대", "keyword": "금광호수하늘전망대", "file": "anseong-geumgwang", "pick": 0 }
+  ],
+  "special": { "name": "미리내성지", "keyword": "미리내성지", "file": "anseong-special", "pick": 0, "radius": 300 }
+}
