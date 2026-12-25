@@ -1,0 +1,7 @@
+{ "id": "pyeongtaek", "province": "capital", "name": "평택시", "area": "평택",
+  "landscape": { "name": "평택 풍경", "keyword": "아산호", "file": "pyeongtaek", "pick": 2 },
+  "places": [
+    { "name": "수도사", "keyword": "수도사(평택)", "file": "pyeongtaek-sudosa", "pick": 0 },
+    { "name": "바람새마을", "keyword": "바람새마을", "file": "pyeongtaek-baramsae", "pick": 5 },
+    { "name": "평택항 홍보관", "keyword": "평택항 홍보관", "file": "pyeongtaek-port", "pick": 7 }
+  ] }

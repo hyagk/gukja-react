@@ -1,0 +1,8 @@
+{ "id": "siheung", "province": "capital", "name": "시흥시", "area": "시흥",
+  "landscape": { "name": "시흥 풍경", "keyword": "중앙공원(시흥)", "file": "siheung", "pick": 7 },
+  "places": [
+    { "name": "갯골생태공원", "keyword": "시흥 갯골생태공원", "file": "siheung-gaetgol", "pick": 6 },
+    { "name": "시흥오이도박물관", "keyword": "시흥오이도박물관", "file": "siheung-oido", "pick": 0 },
+    { "name": "해양생태과학관", "keyword": "시흥 해양생태과학관", "file": "siheung-marine", "pick": 5 }
+  ],
+  "special": { "name": "생명의나무 전망대", "keyword": "생명의나무 전망대", "file": "siheung-special", "pick": 2, "radius": 200 } }

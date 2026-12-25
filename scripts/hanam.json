@@ -1,0 +1,7 @@
+{ "id": "hanam", "province": "capital", "name": "하남시", "area": "하남",
+  "landscape": { "name": "하남 풍경", "keyword": "현충탑(하남)", "file": "hanam", "pick": 4 },
+  "places": [
+    { "name": "이성산성", "keyword": "하남 이성산성", "file": "hanam-iseong", "pick": 0 },
+    { "name": "미사한강공원", "keyword": "미사한강공원2호", "file": "hanam-misa", "pick": 3 },
+    { "name": "당정뜰", "keyword": "당정뜰", "file": "hanam-dangjeong", "pick": 4 }
+  ] }

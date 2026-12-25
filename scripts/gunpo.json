@@ -1,0 +1,8 @@
+{ "id": "gunpo", "province": "capital", "name": "군포시", "area": "군포",
+  "landscape": { "name": "군포 풍경", "keyword": "갈치저수지", "file": "gunpo", "pick": 2 },
+  "places": [
+    { "name": "반월호수", "keyword": "반월호수", "file": "gunpo-banwol", "pick": 0 },
+    { "name": "초막골생태공원", "keyword": "초막골생태공원", "file": "gunpo-chomakgol", "pick": 2 },
+    { "name": "수리사", "keyword": "수리사(군포)", "file": "gunpo-surisa", "pick": 1 }
+  ],
+  "special": { "name": "철쭉동산", "keyword": "철쭉동산", "file": "gunpo-special", "pick": 5, "radius": 250 } }

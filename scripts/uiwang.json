@@ -1,0 +1,8 @@
+{ "id": "uiwang", "province": "capital", "name": "의왕시", "area": "의왕",
+  "landscape": { "name": "의왕 풍경", "keyword": "가막들공원", "file": "uiwang", "pick": 3 },
+  "places": [
+    { "name": "철도박물관", "keyword": "의왕철도박물관", "file": "uiwang-railway", "pick": 0 },
+    { "name": "백운호수", "keyword": "백운호수", "file": "uiwang-baegun", "pick": 13 },
+    { "name": "청계사", "keyword": "청계사(의왕)", "file": "uiwang-cheonggye", "pick": 4 }
+  ],
+  "special": { "name": "갈미한글공원", "keyword": "갈미한글공원", "file": "uiwang-special", "pick": 2, "radius": 200 } }

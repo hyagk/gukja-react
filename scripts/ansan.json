@@ -1,0 +1,7 @@
+{ "id": "ansan", "province": "capital", "name": "안산시", "area": "안산",
+  "landscape": { "name": "안산 풍경", "keyword": "구봉솔숲해수욕장", "file": "ansan", "pick": 5 },
+  "places": [
+    { "name": "시화조력문화관", "keyword": "시화조력문화관", "file": "ansan-tidal", "pick": 0 },
+    { "name": "유리섬박물관", "keyword": "유리섬박물관", "file": "ansan-glass", "pick": 3 },
+    { "name": "탄도", "keyword": "탄도어촌체험마을", "file": "ansan-tando", "pick": 1 }
+  ] }

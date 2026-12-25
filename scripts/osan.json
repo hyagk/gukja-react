@@ -1,0 +1,8 @@
+{ "id": "osan", "province": "capital", "name": "오산시", "area": "오산",
+  "landscape": { "name": "오산 풍경", "keyword": "서랑저수지", "file": "osan", "pick": 0 },
+  "places": [
+    { "name": "물향기수목원", "keyword": "물향기수목원", "file": "osan-arboretum", "pick": 5 },
+    { "name": "유엔군 초전기념관", "keyword": "유엔군 초전기념관", "file": "osan-un", "pick": 1 },
+    { "name": "보적사", "keyword": "보적사(오산)", "file": "osan-bojeoksa", "pick": 3 }
+  ],
+  "special": { "name": "금암동 고인돌", "keyword": "오산 고인돌공원", "file": "osan-special", "pick": 1, "radius": 250 } }
