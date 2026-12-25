@@ -9,34 +9,12 @@ import fs from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
 import { geoContains } from "d3-geo";
+// API 부르기는 캐시와 하루 호출 횟수 기록이 들어 있는 tourapi-call.mjs에서 해요.
+import { KEY, hide, call, usage, DAILY_LIMIT } from "./tourapi-call.mjs";
 
-const KEY = process.env.TOURAPI_KEY;
-const BASE = "https://apis.data.go.kr/B551011/KorService2";
 const ROOT = path.resolve(import.meta.dirname, "..");
 const IMAGES = path.join(ROOT, "public", "images");
 const OUT = path.join(ROOT, "scripts", "out");
-
-// 오류 메시지에 키가 섞여 나오지 않게 가려요.
-function hide(text) {
-  let s = String(text);
-  if (KEY) s = s.split(KEY).join("***").split(encodeURIComponent(KEY)).join("***");
-  return s;
-}
-
-async function call(op, params) {
-  const q = new URLSearchParams({
-    serviceKey: KEY, MobileOS: "ETC", MobileApp: "gukja", _type: "json", ...params,
-  });
-  const res = await fetch(`${BASE}/${op}?${q}`);
-  const text = await res.text();
-  let data;
-  try { data = JSON.parse(text); } catch {
-    throw new Error(`${op} 응답이 JSON이 아니에요 (상태 ${res.status}): ${hide(text.slice(0, 200))}`);
-  }
-  const code = data?.response?.header?.resultCode;
-  if (code !== "0000") throw new Error(`${op} 실패: ${hide(JSON.stringify(data).slice(0, 200))}`);
-  return [].concat(data.response.body?.items?.item ?? []);
-}
 
 // 이름으로 찾고, 제목이 똑같은 것 > 지역 주소가 맞는 것 > 첫 번째 순으로 골라요.
 async function find(keyword, area) {
@@ -203,4 +181,11 @@ async function main() {
   console.log(`\n저장: scripts/out/${config.id}.txt`);
 }
 
-main().catch(e => { console.error("오류:", hide(e.message)); process.exit(1); });
+function showUsage() {
+  const u = usage();
+  console.log(`\n오늘 API 호출: ${u.total ?? 0}번 / 하루 ${DAILY_LIMIT}번까지 (캐시에서 꺼낸 건 세지 않아요)`);
+}
+
+main()
+  .then(showUsage)
+  .catch(e => { console.error("오류:", hide(e.message)); showUsage(); process.exit(1); });

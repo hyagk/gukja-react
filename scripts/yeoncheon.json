@@ -1,0 +1,13 @@
+{
+  "id": "yeoncheon",
+  "province": "capital",
+  "name": "연천군",
+  "area": "연천",
+  "landscape": { "name": "연천 풍경", "keyword": "임진강 댑싸리정원", "file": "yeoncheon", "pick": 0 },
+  "places": [
+    { "name": "재인폭포", "keyword": "재인폭포 (한탄강 유네스코 세계지질공원)", "file": "yeoncheon-jaein", "pick": 10 },
+    { "name": "전곡선사박물관", "keyword": "전곡선사박물관", "file": "yeoncheon-prehistory", "pick": 4 },
+    { "name": "당포성", "keyword": "연천 당포성", "file": "yeoncheon-dangpo", "pick": 11 }
+  ],
+  "special": { "name": "연천역 급수탑", "keyword": "연천역 급수탑", "file": "yeoncheon-special", "pick": 0, "radius": 200 }
+}
