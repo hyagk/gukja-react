@@ -1,0 +1,8 @@
+{ "id": "gwacheon", "province": "capital", "name": "과천시", "area": "과천",
+  "landscape": { "name": "과천 풍경", "keyword": "과천야생화자연학습장", "file": "gwacheon", "pick": 6 },
+  "places": [
+    { "name": "서울대공원", "keyword": "서울대공원", "file": "gwacheon-grandpark", "pick": 7 },
+    { "name": "국립현대미술관 과천", "keyword": "국립현대미술관 과천", "file": "gwacheon-mmca", "pick": 0 },
+    { "name": "추사박물관", "keyword": "추사박물관(과천)", "file": "gwacheon-chusa", "pick": 1 }
+  ],
+  "special": { "name": "문원리사지 석조보살입상", "keyword": "보광사(과천)", "file": "gwacheon-special", "pick": 7, "radius": 200 } }

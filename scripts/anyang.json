@@ -1,0 +1,7 @@
+{ "id": "anyang", "province": "capital", "name": "안양시", "area": "안양",
+  "landscape": { "name": "안양 풍경", "keyword": "자유공원", "file": "anyang", "pick": 3 },
+  "places": [
+    { "name": "망해암", "keyword": "망해암", "file": "anyang-manghae", "pick": 3 },
+    { "name": "김중업건축박물관", "keyword": "김중업 건축박물관(옛 유유산업 공장)", "file": "anyang-kimjungup", "pick": 0 },
+    { "name": "안양중앙시장 곱창골목", "keyword": "안양중앙시장 곱창골목", "file": "anyang-gopchang", "pick": 1 }
+  ] }

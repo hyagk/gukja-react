@@ -1,0 +1,8 @@
+{ "id": "guri", "province": "capital", "name": "구리시", "area": "구리",
+  "landscape": { "name": "구리 풍경", "keyword": "구리한강시민공원(코스모스공원)", "file": "guri", "pick": 13 },
+  "places": [
+    { "name": "동구릉", "keyword": "구리 동구릉 [유네스코 세계유산]", "file": "guri-donggureung", "pick": 0 },
+    { "name": "고구려대장간마을", "keyword": "고구려대장간마을", "file": "guri-goguryeo", "pick": 5 },
+    { "name": "장자호수공원", "keyword": "장자호수공원", "file": "guri-jangja", "pick": 1 }
+  ],
+  "special": { "name": "광개토태왕비", "keyword": "광개토태왕비&동상", "file": "guri-special", "pick": 5, "radius": 200 } }

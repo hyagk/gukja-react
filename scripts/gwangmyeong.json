@@ -1,0 +1,8 @@
+{ "id": "gwangmyeong", "province": "capital", "name": "광명시", "area": "광명",
+  "landscape": { "name": "광명 풍경", "keyword": "안터생태공원", "file": "gwangmyeong", "pick": 1 },
+  "places": [
+    { "name": "광명동굴", "keyword": "광명동굴", "file": "gwangmyeong-cave", "pick": 0 },
+    { "name": "기형도문학관", "keyword": "기형도문학관", "file": "gwangmyeong-kihyungdo", "pick": 1 },
+    { "name": "충현박물관", "keyword": "충현박물관", "file": "gwangmyeong-chunghyeon", "pick": 3 }
+  ],
+  "special": { "name": "도덕산 출렁다리", "keyword": "도덕산 출렁다리", "file": "gwangmyeong-special", "pick": 6, "radius": 250 } }

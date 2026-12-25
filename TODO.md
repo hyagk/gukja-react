@@ -1,5 +1,10 @@
 # TODO
 
+## 스페셜 비어 있는 곳
+
+- **부천 스페셜 정하기:** 마땅한 제1유형 사진이 없어서 비워 뒀어요. 직접 찍은 사진으로 채워도 좋아요.
+- **안양 스페셜(거울 미로) 좌표 찾기:** 안양예술공원 안의 정확한 작품 좌표를 못 찾아서 아직 안 넣었어요. 사진(안양예술공원 0번)과 글은 정해 뒀어요. 지금도 있는지는 안양파빌리온(031-687-0548)에 확인하기.
+
 ## 지도 데이터 (src/data/capital.json)
 
 - **출처:** GitHub [southkorea-maps](https://github.com/southkorea/southkorea-maps)의 `kostat/2018/json/skorea-municipalities-2018-geo.json`. 원래 데이터는 통계청 SGIS 경계(2018년 기준, 2018-12-24 수집)예요.

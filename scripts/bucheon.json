@@ -1,0 +1,7 @@
+{ "id": "bucheon", "province": "capital", "name": "부천시", "area": "부천",
+  "landscape": { "name": "부천 풍경", "keyword": "부천 원미공원", "file": "bucheon", "pick": 1 },
+  "places": [
+    { "name": "백만송이장미원", "keyword": "백만송이장미원", "file": "bucheon-rose", "pick": 1 },
+    { "name": "부천아트벙커B39", "keyword": "부천아트벙커B39", "file": "bucheon-b39", "pick": 2 },
+    { "name": "부천활박물관", "keyword": "부천활박물관", "file": "bucheon-bow", "pick": 2 }
+  ] }
