@@ -3,7 +3,7 @@ import { geoContains } from "d3-geo";
 // 도장 확인용 정밀 경계는 data/<권역>-precise.json이에요 (지도 그리기는 가벼운 <권역>.json을 따로 써요)
 // 해안선이 복잡한 곳(섬, 항구)도 정확하게 들어오도록 덜 줄인 파일이라 조금 무거워서,
 // 처음부터 싣지 않고 "도장 찍기"를 누를 때 불러와요. 불러오는 함수는 loadProvince.js에 있어요
-import { loadPrecise, explainError } from "./loadProvince.js";
+import { loadPrecise, loadNeighborPrecise, explainError } from "./loadProvince.js";
 
 // 시험 모드: 내 컴퓨터(localhost:5173)에서 열면 true라서 어디서든 도장이 찍혀요
 // 인터넷 주소(workers.dev)에서 열면 false라서 진짜 위치를 확인해요. 손으로 켜고 끌 필요 없어요
@@ -43,26 +43,39 @@ function edgeDistance(feature, lat, lng) {
 
 // (lat, lng)가 지역의 진짜 경계 안에 있는지
 // 경계 데이터가 없는 지역은 예전처럼 네모(box)로 확인해요 (다른 권역을 만들기 전까지 쓰는 안전장치)
-// capital: 정밀 경계 데이터 (loadPrecise()로 불러온 것. 정밀 경계가 없는 권역이면 null)
-function isInside(capital, region, lat, lng) {
-    if (!capital) return inBox(lat, lng, region.box);
-    const feature = capital.features.find((f) => f.properties.id === region.id);
-    if (!feature) return inBox(lat, lng, region.box);
+// 정밀 경계 파일을 인터넷에서 받아야 해서 async예요. 못 받으면 오류를 던지고, stamp()가 받아서 안내해요
+// 돌려주는 값: { ok: 도장을 줘도 되는지, where: 다른 지역 안이면 그 지역 이름 (모르면 null) }
+async function isInside(region, lat, lng) {
+    // 이 지역이 속한 권역의 정밀 경계 (정밀 경계가 없는 권역이면 null)
+    const own = await loadPrecise(region.province);
+    if (!own) return { ok: inBox(lat, lng, region.box), where: null };
+    const feature = own.features.find((f) => f.properties.id === region.id);
+    if (!feature) return { ok: inBox(lat, lng, region.box), where: null };
 
     // 주의: 지도 데이터는 [경도, 위도] 순서예요. 바꿔 쓰면 엉뚱한 바다를 가리켜요
-    if (geoContains(feature, [lng, lat])) return true;
+    const p = [lng, lat];
+    if (geoContains(feature, p)) return { ok: true, where: null };
 
-    // 다른 지역 안이면 당연히 아니에요
-    if (capital.features.some((f) => geoContains(f, [lng, lat]))) return false;
+    // 같은 권역의 다른 지역 안이면 당연히 아니에요. 어디인지 알려줘요
+    const sameProvince = own.features.find((f) => geoContains(f, p));
+    if (sameProvince) return { ok: false, where: sameProvince.properties.name };
 
-    // 어느 지역에도 안 들어가는 바닷가라면, 가장 가까운 지역이 이 지역이고 가까울 때만 인정해요
+    // 맞닿은 권역 땅 안이어도 아니에요 (예: 남이섬은 춘천이라, 거기서 가평 도장은 안 돼요)
+    // 이 경우에만 맞닿은 권역 경계를 받아요. 보통은 위에서 끝나서 추가로 받지 않아요
+    const others = await loadNeighborPrecise(region.province);
+    const all = [...own.features, ...others.flatMap((g) => g.features)];
+    const otherProvince = all.find((f) => geoContains(f, p));
+    if (otherProvince) return { ok: false, where: otherProvince.properties.name };
+
+    // 어느 지역에도 안 들어가는 바닷가·강가라면, 가장 가까운 지역이 이 지역이고 가까울 때만 인정해요
+    // 가장 가까운 지역은 모든 권역에서 찾아요 (권역 경계의 강가에서 엉뚱한 쪽이 이기지 않게)
     let nearest = null;
     let nearestDist = Infinity;
-    for (const f of capital.features) {
+    for (const f of all) {
         const d = edgeDistance(f, lat, lng);
         if (d < nearestDist) { nearest = f; nearestDist = d; }
     }
-    return nearest === feature && nearestDist <= SHORE_LIMIT;
+    return { ok: nearest === feature && nearestDist <= SHORE_LIMIT, where: null };
 }
 
 // 두 점 사이의 거리(m). 지구가 둥근 걸 생각한 공식이에요 (외우지 않아도 돼요)
@@ -98,12 +111,12 @@ function RegionScreen({ region, stamped, completed, onStamp, onSpecial, onBack }
             async (pos) => {
                 // pos.coords.latitude, pos.coords.longitude를 한 번에 꺼내요
                 const { latitude, longitude } = pos.coords;
-                // 정밀 경계를 불러올 때까지 기다려요 (await는 "끝날 때까지 기다리기")
-                // 인터넷이 약해 못 받으면 이유를 잠깐 보여줘요. 버튼을 다시 누르면 다시 시도해요
-                let capital = null;
+                // 경계 확인이 끝날 때까지 기다려요 (await는 "끝날 때까지 기다리기")
+                // 인터넷이 약해 경계 파일을 못 받으면 이유를 잠깐 보여줘요. 버튼을 다시 누르면 다시 시도해요
+                let result = { ok: true, where: null }; // 시험 모드에서는 어디서든 찍혀요
                 if (!TEST_MODE) {
                     try {
-                        capital = await loadPrecise(region.province);
+                        result = await isInside(region, latitude, longitude);
                         preciseFails.current = 0;
                     } catch {
                         const why = await explainError();
@@ -118,12 +131,13 @@ function RegionScreen({ region, stamped, completed, onStamp, onSpecial, onBack }
                     }
                 }
 
-                if (TEST_MODE || isInside(capital, region, latitude, longitude)) {
+                if (result.ok) {
                     onStamp();
                     setMessage("");
                 } else {
-                    setMessage("아직 도착 전이야!");
-                    setTimeout(() => setMessage(""), 2000);
+                    // 다른 지역 안이면 지금 어디인지 알려줘요 (예: 남이섬에서 가평을 누르면 "지금 위치: 춘천시")
+                    setMessage(result.where ? `지금 위치: ${result.where}` : "아직 도착 전이야!");
+                    setTimeout(() => setMessage(""), result.where ? 3000 : 2000);
                 }
             },
             () => {

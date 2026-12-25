@@ -6,6 +6,12 @@ import ProvinceMap from "./ProvinceMap.jsx"; // 권역 지도
 import RegionScreen from "./RegionScreen.jsx"; // 지역 화면
 import { loadProvince, explainError } from "./loadProvince.js"; // 권역의 글과 지도를 그때그때 불러오기
 
+// 전국 지역 수: 여섯 권역의 total을 더해요 (161곳). reduce는 "하나씩 더해 가기"예요
+const NATIONAL_TOTAL = provinces.reduce((sum, p) => sum + p.total, 0);
+
+// 내 컴퓨터에서만: 161이 맞는지 확인해요. 권역 total을 잘못 고치면 콘솔에 경고가 떠요
+if (import.meta.env.DEV && NATIONAL_TOTAL !== 161) console.warn("전국 지역 수가 161이 아니에요:", NATIONAL_TOTAL);
+
 // 전체 관리: 도장 기록, 진행률, 지금 어느 화면인지
 function App() {
     // 고른 권역. null이면 전국 지도
@@ -38,9 +44,11 @@ function App() {
     // useRef: 화면을 다시 그리지 않고 값만 기억하는 상자예요
     const fails = useRef({});
 
-    // 진행률: 가벼운 목록(regionIndex)으로 세서, 권역 파일을 안 받아도 첫 화면에 바로 보여요
+    // 진행률: 가벼운 목록(regionIndex)으로 간 곳을 세서, 권역 파일을 안 받아도 첫 화면에 바로 보여요
+    // 기준은 글이 있는 곳 수가 아니라 전국 161곳이에요 (NATIONAL_TOTAL)
+    // 내림(floor)을 써서 다 채우기 전에는 100%가 안 되게 하고, 1곳이라도 가면 최소 1%로 보여줘요
     const visited = regionIndex.filter((r) => stamps[r.id]).length;
-    const percent = Math.round((visited / regionIndex.length) * 100);
+    const percent = visited === 0 ? 0 : Math.max(1, Math.floor((visited / NATIONAL_TOTAL) * 100));
 
     // 권역 열기: 아직 안 받은 권역이면 불러와요
     async function openProvince(p) {
@@ -50,6 +58,9 @@ function App() {
         try {
             const data = await loadProvince(p.id);
             checkIndex(p.id, data.regions);
+            // 내 컴퓨터에서만: 지도에 그려진 지역 수가 provinces.js의 total과 같은지 확인해요
+            if (import.meta.env.DEV && data.map.features.length !== p.total)
+                console.warn(`${p.name} 지도는 ${data.map.features.length}곳인데 total은 ${p.total}이에요`);
             fails.current[p.id] = 0; // 성공하면 실패 횟수를 지워요
             setLoaded((prev) => ({ ...prev, [p.id]: data }));
             setLoadState(null);
@@ -80,7 +91,7 @@ function App() {
         <>
             {/* 맨 위 진행률 바: 두 화면 모두에 보여요 */}
             <div id="top">
-                <span id="progress-label">{percent}%</span>
+                <span id="progress-label">전국 {percent}%</span>
                 <div id="bar">
                     <div id="bar-fill" style={{ width: `${percent}%` }} />
                 </div>
