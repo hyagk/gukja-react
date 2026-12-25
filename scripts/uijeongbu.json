@@ -1,0 +1,8 @@
+{ "id": "uijeongbu", "province": "capital", "name": "의정부시", "area": "의정부",
+  "landscape": { "name": "의정부 풍경", "keyword": "직동근린공원", "file": "uijeongbu", "pick": 0 },
+  "places": [
+    { "name": "의정부음악도서관", "keyword": "의정부음악도서관", "file": "uijeongbu-music", "pick": 2 },
+    { "name": "부대찌개거리", "keyword": "의정부 부대찌개거리", "file": "uijeongbu-budae", "pick": 4 },
+    { "name": "회룡사", "keyword": "회룡사(의정부)", "file": "uijeongbu-hoeryong", "pick": 0 }
+  ],
+  "special": { "name": "송산사지근린공원", "keyword": "송산사지근린공원", "file": "uijeongbu-special", "pick": 0, "radius": 250 } }

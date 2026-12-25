@@ -1,0 +1,8 @@
+{ "id": "yangju", "province": "capital", "name": "양주시", "area": "양주",
+  "landscape": { "name": "양주 풍경", "keyword": "기산저수지(양주)", "file": "yangju", "pick": 0 },
+  "places": [
+    { "name": "나리농원", "keyword": "나리농원", "file": "yangju-nari", "pick": 0 },
+    { "name": "회암사지박물관", "keyword": "양주시립회암사지박물관", "file": "yangju-hoeamsa", "pick": 0 },
+    { "name": "양주 관아지", "keyword": "양주 관아지", "file": "yangju-gwana", "pick": 1 }
+  ],
+  "special": { "name": "독바위공원", "keyword": "독바위공원", "file": "yangju-special", "pick": 5, "radius": 250 } }

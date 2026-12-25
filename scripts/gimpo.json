@@ -1,0 +1,8 @@
+{ "id": "gimpo", "province": "capital", "name": "김포시", "area": "김포",
+  "landscape": { "name": "김포 풍경", "keyword": "김포 대명항", "file": "gimpo", "pick": 0 },
+  "places": [
+    { "name": "애기봉평화생태공원", "keyword": "애기봉평화생태공원", "file": "gimpo-aegibong", "pick": 5 },
+    { "name": "라베니체", "keyword": "라베니체광장", "file": "gimpo-lavenice", "pick": 0 },
+    { "name": "문수산성", "keyword": "김포 문수산성", "file": "gimpo-munsu", "pick": 2 }
+  ],
+  "special": { "name": "덕포진", "keyword": "김포 덕포진", "file": "gimpo-special", "pick": 14, "radius": 350 } }

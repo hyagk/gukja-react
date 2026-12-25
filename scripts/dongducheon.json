@@ -1,0 +1,8 @@
+{ "id": "dongducheon", "province": "capital", "name": "동두천시", "area": "동두천",
+  "landscape": { "name": "동두천 풍경", "keyword": "상패수변공원", "file": "dongducheon", "pick": 1 },
+  "places": [
+    { "name": "소요산", "keyword": "소요산국민관광지", "file": "dongducheon-soyosan", "pick": 11 },
+    { "name": "니지모리 스튜디오", "keyword": "니지모리 스튜디오", "file": "dongducheon-nijimori", "pick": 0 },
+    { "name": "자유수호평화박물관", "keyword": "자유수호평화박물관", "file": "dongducheon-peace", "pick": 1 }
+  ],
+  "special": { "name": "배꼽다리", "keyword": "배꼽다리", "file": "dongducheon-special", "pick": 1, "radius": 200 } }
