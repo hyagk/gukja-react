@@ -3,7 +3,7 @@
 // - 인증키는 .env의 TOURAPI_KEY에서 읽어요. 키는 화면에 출력하지 않아요.
 // - 공공누리 제1유형(cpyrhtDivCd === "Type1") 사진만 받아요.
 // - 이미 있는 사진은 덮어쓰지 않고 "-new"를 붙여 저장해요.
-// - regions.js는 고치지 않아요. 결과는 화면과 scripts/out/<id>.txt에 보여 줘요.
+// - src/regions/<권역>.js는 고치지 않아요. 결과는 화면과 scripts/out/<id>.txt에 보여 줘요.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -129,7 +129,7 @@ async function main() {
       : `// ${r.name} → 못 찾음`);
   }
   lines.push("");
-  lines.push("// ===== regions.js에 붙일 틀 =====");
+  lines.push("// ===== src/regions/<권역>.js에 붙일 틀 (regionIndex.js에도 한 줄 추가) =====");
   lines.push("{");
   lines.push(`  id: ${q(config.id)},`);
   lines.push(`  province: ${q(config.province)},`);

@@ -1,11 +1,9 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { geoContains } from "d3-geo";
-// 도장 확인용 정밀 경계는 data/capital-precise.json이에요 (지도 그리기는 가벼운 capital.json을 따로 써요)
+// 도장 확인용 정밀 경계는 data/<권역>-precise.json이에요 (지도 그리기는 가벼운 <권역>.json을 따로 써요)
 // 해안선이 복잡한 곳(섬, 항구)도 정확하게 들어오도록 덜 줄인 파일이라 조금 무거워서,
-// 처음부터 싣지 않고 "도장 찍기"를 누를 때 불러와요 (import()는 "필요할 때 불러오기")
-function loadPrecise() {
-    return import("./data/capital-precise.json").then((m) => m.default);
-}
+// 처음부터 싣지 않고 "도장 찍기"를 누를 때 불러와요. 불러오는 함수는 loadProvince.js에 있어요
+import { loadPrecise, explainError } from "./loadProvince.js";
 
 // 시험 모드: 내 컴퓨터(localhost:5173)에서 열면 true라서 어디서든 도장이 찍혀요
 // 인터넷 주소(workers.dev)에서 열면 false라서 진짜 위치를 확인해요. 손으로 켜고 끌 필요 없어요
@@ -45,8 +43,9 @@ function edgeDistance(feature, lat, lng) {
 
 // (lat, lng)가 지역의 진짜 경계 안에 있는지
 // 경계 데이터가 없는 지역은 예전처럼 네모(box)로 확인해요 (다른 권역을 만들기 전까지 쓰는 안전장치)
-// capital: 정밀 경계 데이터 (loadPrecise()로 불러온 것)
+// capital: 정밀 경계 데이터 (loadPrecise()로 불러온 것. 정밀 경계가 없는 권역이면 null)
 function isInside(capital, region, lat, lng) {
+    if (!capital) return inBox(lat, lng, region.box);
     const feature = capital.features.find((f) => f.properties.id === region.id);
     if (!feature) return inBox(lat, lng, region.box);
 
@@ -87,6 +86,9 @@ function RegionScreen({ region, stamped, completed, onStamp, onSpecial, onBack }
     const [showSpecial, setShowSpecial] = useState(false);
     const [specialMsg, setSpecialMsg] = useState("");
 
+    // 정밀 경계를 연달아 못 받은 횟수. 두 번째부터는 새로고침을 권해요 (브라우저가 실패를 기억할 수 있어서)
+    const preciseFails = useRef(0);
+
     // 도장 찍기: 지금 위치가 지역 범위 안이면 App에 알려서 저장하게 해요
     function stamp() {
         if (stamped) return;
@@ -97,7 +99,24 @@ function RegionScreen({ region, stamped, completed, onStamp, onSpecial, onBack }
                 // pos.coords.latitude, pos.coords.longitude를 한 번에 꺼내요
                 const { latitude, longitude } = pos.coords;
                 // 정밀 경계를 불러올 때까지 기다려요 (await는 "끝날 때까지 기다리기")
-                const capital = TEST_MODE ? null : await loadPrecise();
+                // 인터넷이 약해 못 받으면 이유를 잠깐 보여줘요. 버튼을 다시 누르면 다시 시도해요
+                let capital = null;
+                if (!TEST_MODE) {
+                    try {
+                        capital = await loadPrecise(region.province);
+                        preciseFails.current = 0;
+                    } catch {
+                        const why = await explainError();
+                        preciseFails.current += 1;
+                        setMessage(
+                            why.canReload ? "새 버전이 나왔어. 새로고침해 줘"
+                            : preciseFails.current >= 2 ? "계속 안 되면 새로고침해 줘"
+                            : "불러오지 못했어. 다시 눌러 줘"
+                        );
+                        setTimeout(() => setMessage(""), 3000);
+                        return;
+                    }
+                }
 
                 if (TEST_MODE || isInside(capital, region, latitude, longitude)) {
                     onStamp();

@@ -88,10 +88,18 @@ body {
 .region text.sub { font-size: 8px; fill: #888; }        /* 이름 아래 "0 / 2", "준비 중" */
 #map-back { border: none; background: none; font-size: 14px; padding: 0; } /* "← 전국" 글자 버튼 */
 
+/* 권역을 불러오는 중이거나 실패했을 때 가운데에 보이는 상자 */
+#load-box { text-align: center; padding: 80px 16px; color: #555; font-size: 14px; }
+#load-box .hint { font-size: 12px; color: #888; }   /* 두 번째 실패부터 나오는 작은 안내 */
+#load-box button {
+    margin: 12px 4px 0; padding: 10px 24px; font-size: 15px;
+    border: none; border-radius: 20px; background: #0F6E56; color: white; cursor: pointer;
+}
+
 /* 권역 지도 (진짜 경계, <path>). 전국 지도는 아직 <polygon>이라 위 규칙도 그대로 둬요 */
 .region path { fill: #e5e5e5; stroke: white; stroke-width: 1; }
 .region path.visited { fill: #9FE1CB; }                 /* 도장 찍은 지역은 초록색 */
-.region path.empty { fill: #f3f3f3; }                   /* regions.js에 아직 없는 지역은 더 옅은 회색 */
+.region path.empty { fill: #f3f3f3; }                   /* 글 파일에 아직 없는 지역은 더 옅은 회색 */
 .region path ~ text { font-size: 7px; }                 /* 경기도는 칸이 작은 곳이 많아서 글자를 작게 */
 
 /* 스페셜 플레이스까지 완성한 지역은 진한 초록 */

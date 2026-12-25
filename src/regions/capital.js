@@ -1,5 +1,7 @@
-// ===== 데이터 =====
+// ===== 수도권 지역 데이터 =====
+// 수도권 권역을 열 때 import()로 불러와요 (첫 화면에는 안 실려요). 불러오는 곳은 loadProvince.js예요.
 // 지역 목록. regions[0]이 서울, regions[1]이 인천이에요.
+// 새 지역을 넣으면 regionIndex.js에도 id와 권역을 한 줄 적어 주세요.
 // { } 하나가 지역 하나이고, 새 지역은 맨 끝에 { } 를 하나 더 붙이면 돼요.
 export const regions = [
     {
@@ -197,7 +199,7 @@ export const regions = [
         province: "capital",
         name: "파주시",
         photo: "images/paju.jpg",
-        credit: "",
+        credit: "ⓒ한국관광공사",
         intro: "북쪽 끝까지 왔다! 파주 도착!<br>옛날 한양과 개성을 잇던 길목이었던 거 알아?<br>분단의 끝자락에 호수와 예술 마을이라니, 꽤 멋진 조합이지 않아?",
         // 순서: 역사(임진각) → 자연(마장호수) → 예술(헤이리)
         places: [
@@ -247,7 +249,7 @@ export const regions = [
         province: "capital",
         name: "고양시",
         photo: "images/goyang.jpg",
-        credit: "",
+        credit: "ⓒ한국관광공사",
         intro: "꽃의 도시! 고양 도착!<br>임진왜란 때 크게 이긴 행주대첩의 무대가 바로 여기야.<br>옛 산성 보고 호수공원 한 바퀴, 완벽한 하루지?",
         // 순서: 조선(서오릉) → 임진왜란(행주산성) → 지금(일산호수공원)
         places: [

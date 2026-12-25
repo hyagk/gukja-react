@@ -1,9 +1,10 @@
-import { useState } from "react";
-import { regions } from "./regions.js"; // 지역 데이터 (서울, 인천)
+import { useRef, useState } from "react";
+import { regionIndex } from "./regionIndex.js"; // 가벼운 지역 목록 (id와 권역만). 진행률을 세는 데 써요
 import { provinces } from "./provinces.js"; // 권역 데이터 (수도권, 강원, ...)
 import CountryMap from "./CountryMap.jsx"; // 전국 지도
 import ProvinceMap from "./ProvinceMap.jsx"; // 권역 지도
 import RegionScreen from "./RegionScreen.jsx"; // 지역 화면
+import { loadProvince, explainError } from "./loadProvince.js"; // 권역의 글과 지도를 그때그때 불러오기
 
 // 전체 관리: 도장 기록, 진행률, 지금 어느 화면인지
 function App() {
@@ -24,9 +25,42 @@ function App() {
         JSON.parse(localStorage.getItem("specials") || "{}")
     );
 
-    // 진행률: 도장이 있는 지역만 골라(filter) 세고, 전체로 나눠 퍼센트를 만들어요
-    const visited = regions.filter((r) => stamps[r.id]).length;
-    const percent = Math.round((visited / regions.length) * 100);
+    // 불러온 권역 묶음: { capital: { regions: 글 목록, map: 표시용 지도 } }
+    // 한 번 받은 권역은 여기 넣어 두고, 다시 열 때는 바로 꺼내 써요
+    const [loaded, setLoaded] = useState({});
+
+    // 불러오기 상태: null(괜찮음) / { id, loading: true } / { id, reason, canReload } (실패)
+    const [loadState, setLoadState] = useState(null);
+
+    // 권역마다 연달아 실패한 횟수: { capital: 2 }
+    // 사파리·파이어폭스는 import()가 한 번 실패하면 그 실패를 기억해서, 인터넷이 돌아와도
+    // "다시 시도"가 계속 실패할 수 있어요. 그래서 두 번째 실패부터는 새로고침 버튼도 보여줘요
+    // useRef: 화면을 다시 그리지 않고 값만 기억하는 상자예요
+    const fails = useRef({});
+
+    // 진행률: 가벼운 목록(regionIndex)으로 세서, 권역 파일을 안 받아도 첫 화면에 바로 보여요
+    const visited = regionIndex.filter((r) => stamps[r.id]).length;
+    const percent = Math.round((visited / regionIndex.length) * 100);
+
+    // 권역 열기: 아직 안 받은 권역이면 불러와요
+    async function openProvince(p) {
+        setProvince(p);
+        if (loaded[p.id]) return; // 이미 받았으면 끝
+        setLoadState({ id: p.id, loading: true });
+        try {
+            const data = await loadProvince(p.id);
+            checkIndex(p.id, data.regions);
+            fails.current[p.id] = 0; // 성공하면 실패 횟수를 지워요
+            setLoaded((prev) => ({ ...prev, [p.id]: data }));
+            setLoadState(null);
+        } catch {
+            // 실패 이유(인터넷 끊김, 약함, 새 버전)를 알아내서 보여줘요
+            const why = await explainError();
+            const count = (fails.current[p.id] || 0) + 1;
+            fails.current[p.id] = count;
+            setLoadState({ id: p.id, ...why, repeated: count >= 2 });
+        }
+    }
 
     // 도장 저장: 그 지역에 시각을 넣은 새 묶음을 만들어 저장해요
     function saveStamp(id) {
@@ -63,20 +97,67 @@ function App() {
                     onSpecial={() => saveSpecial(selected.id)}
                     onBack={() => setSelected(null)}
                 />
+            ) : province && !loaded[province.id] ? (
+                // 권역을 아직 못 받았으면: 불러오는 중이거나, 실패 이유와 버튼
+                <ProvinceLoading
+                    province={province}
+                    state={loadState && loadState.id === province.id ? loadState : { loading: true }}
+                    onRetry={() => openProvince(province)}
+                    onBack={() => setProvince(null)}
+                />
             ) : province ? (
                 <ProvinceMap
                     province={province}
-                    regions={regions.filter((r) => r.province === province.id)}
+                    map={loaded[province.id].map}
+                    regions={loaded[province.id].regions}
                     stamps={stamps}
                     specials={specials}
                     onSelect={setSelected}
                     onBack={() => setProvince(null)}
                 />
             ) : (
-                <CountryMap provinces={provinces} regions={regions} stamps={stamps} onSelect={setProvince} />
+                <CountryMap provinces={provinces} regions={regionIndex} stamps={stamps} onSelect={openProvince} />
             )}
         </>
     );
+}
+
+// 권역을 불러오는 동안, 또는 실패했을 때 보이는 화면
+// state: { loading: true } 이거나 { reason: 실패 이유, canReload: 새 버전이 나왔는지, repeated: 두 번 넘게 실패했는지 }
+function ProvinceLoading({ province, state, onRetry, onBack }) {
+    return (
+        <div id="map-screen">
+            <button id="map-back" onClick={onBack}>← 전국</button>
+            <h1>{province.name}</h1>
+            <div id="load-box">
+                {state.loading ? (
+                    <p>불러오는 중...</p>
+                ) : (
+                    <>
+                        <p>{state.reason}</p>
+                        {/* 두 번째 실패부터는 브라우저가 실패를 기억했을 수 있어서 새로고침도 권해요 */}
+                        {state.repeated && !state.canReload && (
+                            <p className="hint">계속 안 되면 인터넷이 연결된 걸 확인하고 새로고침해 줘.</p>
+                        )}
+                        {/* 새 버전이 나왔으면 새로고침만, 아니면 다시 시도 (두 번째 실패부터는 새로고침도) */}
+                        {!state.canReload && <button onClick={onRetry}>다시 시도</button>}
+                        {(state.canReload || state.repeated) && (
+                            <button onClick={() => window.location.reload()}>새로고침</button>
+                        )}
+                    </>
+                )}
+            </div>
+        </div>
+    );
+}
+
+// 내 컴퓨터에서만: 불러온 권역의 지역 id와 가벼운 목록(regionIndex)이 같은지 확인해요
+// 다르면 진행률이 틀리니까 콘솔에 경고를 띄워요. 인터넷 주소에서는 아무것도 안 해요
+function checkIndex(provinceId, regions) {
+    if (!import.meta.env.DEV) return;
+    const a = regions.map((r) => r.id).sort().join(",");
+    const b = regionIndex.filter((r) => r.province === provinceId).map((r) => r.id).sort().join(",");
+    if (a !== b) console.warn(`regionIndex.js와 regions/${provinceId}.js의 지역 id가 달라요`, { a, b });
 }
 
 export default App;

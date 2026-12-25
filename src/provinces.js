@@ -1,5 +1,5 @@
 // 권역 목록. 전국 지도에 그릴 대충 그린 도형이에요 (가로 200, 세로 300 도화지 기준)
-// regions.js의 지역마다 province에 여기 id를 적으면 그 권역에 들어가요
+// regions/<권역>.js의 지역마다 province에 여기 id를 적으면 그 권역에 들어가요
 export const provinces = [
     { id: "capital", name: "수도권", shape: "50,40 110,35 115,95 60,110 40,80" },
     { id: "gangwon", name: "강원", shape: "110,35 150,10 175,60 165,110 115,95" },
