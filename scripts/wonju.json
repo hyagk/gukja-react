@@ -1,0 +1,32 @@
+{
+  "id": "wonju",
+  "province": "gangwon",
+  "name": "원주시",
+  "area": "원주",
+  "landscape": {
+    "name": "원주 풍경",
+    "keyword": "치악산국립공원",
+    "file": "wonju",
+    "pick": 0
+  },
+  "places": [
+    {
+      "name": "소금산그랜드밸리",
+      "keyword": "소금산그랜드밸리",
+      "file": "wonju-sogeumsan",
+      "pick": 10
+    },
+    {
+      "name": "강원감영",
+      "keyword": "원주 강원감영",
+      "file": "wonju-gamyeong",
+      "pick": 0
+    },
+    {
+      "name": "구룡사",
+      "keyword": "구룡사",
+      "file": "wonju-guryongsa",
+      "pick": 2
+    }
+  ]
+}

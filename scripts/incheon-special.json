@@ -1,0 +1,13 @@
+{
+  "id": "incheon",
+  "province": "capital",
+  "name": "인천광역시",
+  "area": "인천",
+  "special": {
+    "name": "강화 분오리돈대",
+    "keyword": "강화 분오리돈대",
+    "file": "incheon-special",
+    "pick": 8,
+    "radius": 200
+  }
+}

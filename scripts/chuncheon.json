@@ -1,0 +1,39 @@
+{
+  "id": "chuncheon",
+  "province": "gangwon",
+  "name": "춘천시",
+  "area": "춘천",
+  "landscape": {
+    "name": "춘천 풍경",
+    "keyword": "의암공원",
+    "file": "chuncheon",
+    "pick": 1
+  },
+  "places": [
+    {
+      "name": "김유정문학촌",
+      "keyword": "김유정문학촌",
+      "file": "chuncheon-kimyoujeong",
+      "pick": 9
+    },
+    {
+      "name": "소양강스카이워크",
+      "keyword": "소양강스카이워크",
+      "file": "chuncheon-skywalk",
+      "pick": 0
+    },
+    {
+      "name": "명동거리",
+      "keyword": "춘천명동거리",
+      "file": "chuncheon-myeongdong",
+      "pick": 12
+    }
+  ],
+  "special": {
+    "name": "신숭겸 장군 묘역",
+    "keyword": "신장절공묘역",
+    "file": "chuncheon-special",
+    "pick": 0,
+    "radius": 250
+  }
+}

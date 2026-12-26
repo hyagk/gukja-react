@@ -1,0 +1,39 @@
+{
+  "id": "sokcho",
+  "province": "gangwon",
+  "name": "속초시",
+  "area": "속초",
+  "landscape": {
+    "name": "속초 풍경",
+    "keyword": "대포항",
+    "file": "sokcho",
+    "pick": 2
+  },
+  "places": [
+    {
+      "name": "설악산 케이블카",
+      "keyword": "설악산 케이블카",
+      "file": "sokcho-cablecar",
+      "pick": 0
+    },
+    {
+      "name": "아바이마을",
+      "keyword": "아바이마을",
+      "file": "sokcho-abai",
+      "pick": 0
+    },
+    {
+      "name": "영금정",
+      "keyword": "영금정",
+      "file": "sokcho-yeonggeumjeong",
+      "pick": 0
+    }
+  ],
+  "special": {
+    "name": "범바위",
+    "keyword": "속초 범바위",
+    "file": "sokcho-special",
+    "pick": 4,
+    "radius": 200
+  }
+}

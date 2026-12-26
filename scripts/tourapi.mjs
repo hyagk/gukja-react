@@ -56,7 +56,11 @@ async function save(url, file, width) {
 }
 
 // 경계 확인은 도장 확인과 같은 정밀 경계로 해요 (바닷가 규칙은 빼고, 경계 안인지만 봐요)
-const capital = JSON.parse(fs.readFileSync(path.join(ROOT, "src", "data", "capital-precise.json"), "utf8"));
+// 권역마다 정밀 경계 파일이 있어서, 있는 것을 모두 합쳐 써요 (새 권역을 만들면 여기에 이름을 추가해요)
+const PRECISE = ["capital", "gangwon"];
+const capital = {
+  features: PRECISE.flatMap(p => JSON.parse(fs.readFileSync(path.join(ROOT, "src", "data", `${p}-precise.json`), "utf8")).features),
+};
 function insideRegion(id, lat, lng) {
   const f = capital.features.find(x => x.properties.id === id);
   return f ? geoContains(f, [lng, lat]) : null;

@@ -1,0 +1,39 @@
+{
+  "id": "donghae",
+  "province": "gangwon",
+  "name": "동해시",
+  "area": "동해",
+  "landscape": {
+    "name": "동해 풍경",
+    "keyword": "고불개해변",
+    "file": "donghae",
+    "pick": 0
+  },
+  "places": [
+    {
+      "name": "무릉별유천지",
+      "keyword": "무릉별유천지",
+      "file": "donghae-mureung",
+      "pick": 5
+    },
+    {
+      "name": "도째비골 스카이밸리",
+      "keyword": "도째비골스카이밸리",
+      "file": "donghae-skyvalley",
+      "pick": 9
+    },
+    {
+      "name": "논골담길",
+      "keyword": "동해 논골담길",
+      "file": "donghae-nongol",
+      "pick": 1
+    }
+  ],
+  "special": {
+    "name": "추암 촛대바위",
+    "keyword": "추암 촛대바위",
+    "file": "donghae-special",
+    "pick": 0,
+    "radius": 250
+  }
+}
