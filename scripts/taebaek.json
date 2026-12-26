@@ -1,0 +1,39 @@
+{
+  "id": "taebaek",
+  "province": "gangwon",
+  "name": "태백시",
+  "area": "태백",
+  "landscape": {
+    "name": "태백 풍경",
+    "keyword": "구와우마을",
+    "file": "taebaek",
+    "pick": 5
+  },
+  "places": [
+    {
+      "name": "황지연못",
+      "keyword": "황지연못",
+      "file": "taebaek-hwangji",
+      "pick": 1
+    },
+    {
+      "name": "철암탄광역사촌",
+      "keyword": "철암탄광역사촌",
+      "file": "taebaek-cheoram",
+      "pick": 1
+    },
+    {
+      "name": "매봉산 바람의 언덕",
+      "keyword": "매봉산 바람의 언덕",
+      "file": "taebaek-maebong",
+      "pick": 1
+    }
+  ],
+  "special": {
+    "name": "구문소",
+    "keyword": "구문소 (강원고생대 국가지질공원)",
+    "file": "taebaek-special",
+    "pick": 6,
+    "radius": 200
+  }
+}

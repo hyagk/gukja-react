@@ -1,0 +1,39 @@
+{
+  "id": "jeongseon",
+  "province": "gangwon",
+  "name": "정선군",
+  "area": "정선",
+  "landscape": {
+    "name": "정선 풍경",
+    "keyword": "가리왕산",
+    "file": "jeongseon",
+    "pick": 6
+  },
+  "places": [
+    {
+      "name": "정선레일바이크",
+      "keyword": "정선레일바이크",
+      "file": "jeongseon-railbike",
+      "pick": 2
+    },
+    {
+      "name": "화암동굴",
+      "keyword": "화암동굴 (강원고생대 국가지질공원)",
+      "file": "jeongseon-hwaam",
+      "pick": 0
+    },
+    {
+      "name": "민둥산",
+      "keyword": "민둥산",
+      "file": "jeongseon-mindungsan",
+      "pick": 4
+    }
+  ],
+  "special": {
+    "name": "아우라지",
+    "keyword": "아우라지",
+    "file": "jeongseon-special",
+    "pick": 4,
+    "radius": 250
+  }
+}

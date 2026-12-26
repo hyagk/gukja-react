@@ -1,0 +1,39 @@
+{
+  "id": "pyeongchang",
+  "province": "gangwon",
+  "name": "평창군",
+  "area": "평창",
+  "landscape": {
+    "name": "평창 풍경",
+    "keyword": "삼양라운드힐",
+    "file": "pyeongchang",
+    "pick": 9
+  },
+  "places": [
+    {
+      "name": "대관령양떼목장",
+      "keyword": "대관령양떼목장",
+      "file": "pyeongchang-sheep",
+      "pick": 7
+    },
+    {
+      "name": "발왕산 케이블카",
+      "keyword": "발왕산",
+      "file": "pyeongchang-balwangsan",
+      "pick": 2
+    },
+    {
+      "name": "이효석문학관",
+      "keyword": "이효석 문학관",
+      "file": "pyeongchang-hyoseok",
+      "pick": 7
+    }
+  ],
+  "special": {
+    "name": "월정사 팔각 구층석탑",
+    "keyword": "월정사 팔각구층석탑",
+    "file": "pyeongchang-special",
+    "pick": 3,
+    "radius": 200
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "id": "samcheok",
+  "province": "gangwon",
+  "name": "삼척시",
+  "area": "삼척",
+  "landscape": {
+    "name": "삼척 풍경",
+    "keyword": "증산해변",
+    "file": "samcheok",
+    "pick": 10
+  },
+  "places": [
+    {
+      "name": "죽서루",
+      "keyword": "삼척 죽서루",
+      "file": "samcheok-jukseoru",
+      "pick": 9
+    },
+    {
+      "name": "삼척해상케이블카",
+      "keyword": "삼척해상케이블카",
+      "file": "samcheok-cablecar",
+      "pick": 0
+    },
+    {
+      "name": "대금굴",
+      "keyword": "대금굴",
+      "file": "samcheok-daegeumgul",
+      "pick": 0
+    }
+  ]
+}

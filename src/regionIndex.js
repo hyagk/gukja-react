@@ -43,4 +43,9 @@ export const regionIndex = [
     { id: "gangneung", province: "gangwon" },
     { id: "sokcho", province: "gangwon" },
     { id: "donghae", province: "gangwon" },
+    { id: "samcheok", province: "gangwon" },
+    { id: "taebaek", province: "gangwon" },
+    { id: "jeongseon", province: "gangwon" },
+    { id: "pyeongchang", province: "gangwon" },
+    { id: "yeongwol", province: "gangwon" },
 ];

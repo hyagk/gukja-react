@@ -1,0 +1,39 @@
+{
+  "id": "yeongwol",
+  "province": "gangwon",
+  "name": "영월군",
+  "area": "영월",
+  "landscape": {
+    "name": "영월 풍경",
+    "keyword": "요선암 돌개구멍 (강원고생대 국가지질공원)",
+    "file": "yeongwol",
+    "pick": 2
+  },
+  "places": [
+    {
+      "name": "청령포",
+      "keyword": "영월 청령포",
+      "file": "yeongwol-cheongnyeongpo",
+      "pick": 1
+    },
+    {
+      "name": "장릉",
+      "keyword": "영월 장릉(단종) [유네스코 세계유산]",
+      "file": "yeongwol-jangneung",
+      "pick": 6
+    },
+    {
+      "name": "한반도지형",
+      "keyword": "한반도지형(강원고생대 국가지질공원)",
+      "file": "yeongwol-hanbando",
+      "pick": 0
+    }
+  ],
+  "special": {
+    "name": "선돌",
+    "keyword": "선돌 (강원고생대 국가지질공원)",
+    "file": "yeongwol-special",
+    "pick": 10,
+    "radius": 200
+  }
+}
