@@ -81,6 +81,10 @@ function clampView({ k, x, y }) {
 // ===== 화면 =====
 
 // 권역 지도: 그 권역의 진짜 경계를 그리고, 누르면 지역 화면으로 가요
+// 권역마다 마지막으로 보던 확대 상태: { capital: { k, x, y } }
+// 지도 화면이 사라졌다 다시 생겨도 남아 있도록 컴포넌트 밖에 둬요 (새로고침하면 처음으로 돌아가요)
+const savedViews = {};
+
 // province: 고른 권역, map: 그 권역의 표시용 지도, regions: 그 권역의 지역들, stamps: 도장 기록, specials: 완성 기록
 // onSelect: 지역을 골랐다고 App에 알리는 함수, onBack: 전국 지도로 돌아가는 함수
 function ProvinceMap({ province, map, regions, stamps, specials, onSelect, onBack }) {
@@ -108,10 +112,13 @@ function ProvinceMap({ province, map, regions, stamps, specials, onSelect, onBac
 
     // ----- 두 손가락 확대, 한 손가락 끌기 -----
     // view: 지금 배율과 옮긴 거리. viewRef는 같은 값을 손가락 계산 중에 바로 읽으려고 둔 상자예요
-    const [view, setViewState] = useState({ k: 1, x: 0, y: 0 });
+    // 처음에는 지난번에 보던 확대 상태로 열어요 (다른 메뉴나 지역 화면에 갔다 와도 그대로)
+    const [view, setViewState] = useState(() => savedViews[province.id] ?? { k: 1, x: 0, y: 0 });
     const viewRef = useRef(view);
+    const provinceId = useRef(province.id); // 이 지도는 권역마다 새로 만들어져서 id가 안 바뀌어요
     function setView(v) {
         viewRef.current = v;
+        savedViews[provinceId.current] = v;
         setViewState(v);
     }
     const svgRef = useRef(null);

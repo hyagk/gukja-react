@@ -1,8 +1,16 @@
+/* 아래 메뉴 크기. 배너 광고를 넣으면 --banner-h만 광고 높이로 바꾸면 돼요 */
+:root {
+    --tabbar-h: 60px;   /* 메뉴 5칸의 높이 */
+    --banner-h: 0px;    /* 메뉴 바로 위 배너 광고 높이 (지금은 광고가 없어서 0) */
+    /* 메뉴 전체 높이: 메뉴 + 배너 + 아이폰 맨 아래 홈 막대 자리 (env(...)는 휴대폰이 알려 주는 값) */
+    --dock-h: calc(var(--tabbar-h) + var(--banner-h) + env(safe-area-inset-bottom, 0px));
+}
+
 /* 페이지 전체 */
 body {
     margin: 0 auto;       /* 양옆 남는 공간을 똑같이 나눠 가운데에 둬요 */
     max-width: 480px;     /* PC에서도 휴대폰 폭보다 넓어지지 않게 막아요 */
-    padding-bottom: 80px; /* 마지막 장소가 아래 버튼에 가려지지 않게 비워 둬요 */
+    padding-bottom: calc(var(--dock-h) + 24px); /* 마지막 내용이 아래 메뉴에 가려지지 않게 비워 둬요 */
 }
 
 /* 맨 위 풍경 사진 */
@@ -31,22 +39,11 @@ body {
 }
 .place p { margin: 0 0 4px; font-size: 14px; } /* 장소 설명 글 */
 
-/* 맨 아래 버튼 줄 */
-#bottom {
-    position: fixed;        /* 스크롤해도 제자리에 붙어 있어요 */
-    bottom: 0;              /* 화면 맨 아래에 */
-    left: 0;
-    right: 0;
-    max-width: 480px;       /* body처럼 휴대폰 폭으로 막아요 */
-    margin: 0 auto;         /* PC에서 가운데에 둬요 */
-    box-sizing: border-box; /* padding을 포함해 480px을 넘지 않게 해요 */
-    display: flex;          /* 버튼들을 가로로 나란히 */
-    gap: 8px;               /* 버튼 사이 간격 */
-    padding: 12px;
-    background: white;      /* 뒤의 글이 비쳐 보이지 않게 흰 배경 */
-}
-#bottom button { flex: 1; height: 48px; border-radius: 12px; font-size: 16px; } /* 버튼들이 똑같은 폭으로 나눠 가져요 */
-#bottom button.off { opacity: 0.45; } /* 아직 못 여는 버튼은 흐리게. 누르면 이유가 떠요 */
+/* 지역 화면: 소개 글 밑의 도장 상태와 스페셜 버튼 */
+#region-actions { padding: 0 16px; }
+#stamp-status { margin: 0 0 8px; font-size: 14px; color: #0F6E56; }
+#special-open { width: 100%; height: 48px; border-radius: 12px; font-size: 16px; }
+#special-open.off { opacity: 0.45; } /* 아직 못 여는 버튼은 흐리게. 누르면 이유가 떠요 */
 
 /* 맨 위 진행률 바 */
 #top {
@@ -146,3 +143,76 @@ body {
 
 /* 스페셜을 찾았을 때 폭죽 (confetti.js가 만들어요). 카드 위를 잠깐 지나가고, 눌러도 아래로 통과해요 */
 #confetti { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; pointer-events: none; }
+
+/* ===== 맨 아래 메뉴 (Dock.jsx) ===== */
+#dock {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 15; /* 스페셜 사진 창(20)보다는 아래 */
+    max-width: 480px; margin: 0 auto;                           /* body처럼 휴대폰 폭으로 막고 가운데에 */
+    background: white; border-top: 1px solid #e5e5e5;
+    padding-bottom: env(safe-area-inset-bottom, 0px);           /* 아이폰 홈 막대와 겹치지 않게 */
+}
+#banner-slot { height: var(--banner-h); overflow: hidden; }   /* 배너 광고 자리 */
+#tabbar { height: var(--tabbar-h); display: flex; align-items: stretch; }
+#tabbar button {
+    flex: 1; border: none; background: none; padding: 0; position: relative;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    font-size: 11px; color: #888; cursor: pointer;
+}
+#tabbar svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+#tabbar .tab.on { color: #0F6E56; font-weight: bold; }          /* 지금 보는 메뉴는 초록 */
+/* 가운데 도장 버튼: 조금 크고 둥글게, 메뉴 위로 살짝 솟게 */
+#tabbar #stamp-button { flex: 1.2; color: #0F6E56; font-weight: bold; }
+#stamp-button svg {
+    width: 30px; height: 30px; padding: 12px; margin-top: -22px;
+    border-radius: 50%; background: #0F6E56; color: white; stroke: white;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+#stamp-button.busy svg { opacity: 0.6; }
+/* 빨간 점 (안 읽은 공지) */
+.dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #e5484d; vertical-align: top; }
+#tabbar .dot { position: absolute; top: 8px; left: calc(50% + 8px); }
+
+/* 도장 안내: 아래 메뉴 바로 위에 잠깐 떠요 */
+#toast {
+    position: fixed; left: 16px; right: 16px; bottom: calc(var(--dock-h) + 12px); z-index: 16;
+    max-width: 448px; margin: 0 auto; box-sizing: border-box;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 10px 14px; border-radius: 12px; background: rgba(30, 30, 30, 0.92); color: white; font-size: 14px;
+}
+#toast button { flex: none; border: none; border-radius: 16px; padding: 6px 12px; background: #9FE1CB; color: #0b3d30; font-size: 13px; }
+
+/* ===== 메뉴 화면들 (행사, 여권, 더보기) ===== */
+.page { padding: 16px; }
+.page h1 { margin: 0 0 12px; }
+.page h2 { font-size: 16px; margin: 20px 0 6px; }
+.page p { font-size: 14px; }
+.empty-page { text-align: center; color: #666; padding: 60px 0; }
+.page-back { border: none; background: none; font-size: 14px; padding: 0; margin-bottom: 8px; }
+
+/* 여권: 찍은 도장 목록 */
+#passport { list-style: none; padding: 0; margin: 0; }
+#passport button {
+    width: 100%; display: flex; align-items: center; gap: 8px; padding: 14px 4px;
+    border: none; border-bottom: 1px solid #eee; background: none; font-size: 15px; text-align: left; cursor: pointer;
+}
+#passport .name { flex: 1; }
+#passport .badge { font-size: 12px; color: #0F6E56; background: #e3f6ef; border-radius: 10px; padding: 2px 8px; }
+#passport .date { font-size: 13px; color: #888; }
+
+/* 더보기 메뉴 */
+#more-menu { list-style: none; padding: 0; margin: 0; }
+#more-menu button, #more-menu .row {
+    width: 100%; box-sizing: border-box; display: flex; align-items: center; gap: 6px; padding: 16px 4px;
+    border: none; border-bottom: 1px solid #eee; background: none; font-size: 15px; text-align: left;
+    color: inherit; text-decoration: none; cursor: pointer;
+}
+#more-menu .row.off { color: #999; cursor: default; }
+#more-menu .soon { margin-left: auto; font-size: 12px; }
+
+/* 공지사항과 출처 */
+.notice { border-bottom: 1px solid #eee; padding: 8px 0 12px; }
+.notice h2 { margin: 8px 0 2px; }
+.notice .date { margin: 0 0 6px; font-size: 12px; color: #888; }
+.credits h3 { font-size: 14px; margin: 16px 0 4px; }
+.credits ul { padding-left: 18px; margin: 0; font-size: 13px; color: #444; }
+.credits li { margin-bottom: 4px; }
