@@ -87,6 +87,32 @@ function distance(lat1, lng1, lat2, lng2) {
     return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
+// 지금 위치 묻기. Promise라서 await로 기다릴 수 있어요
+// 성공하면 { lat, lng }, 실패하면 { error: 버튼에 보여 줄 안내 문구 }를 돌려줘요
+// timeout을 꼭 넣어요. 없으면 위치를 못 잡을 때 "위치 확인 중..."에서 영원히 멈춰요
+function getPosition() {
+    return new Promise((resolve) => {
+        // http 주소(https가 아닌 곳)나 아주 오래된 브라우저에는 위치 기능이 없어요
+        if (!navigator.geolocation) {
+            resolve({ error: "위치를 쓸 수 없어" });
+            return;
+        }
+        navigator.geolocation.getCurrentPosition(
+            (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+            // err.code: 1 = 권한을 막음, 2 = 위치를 못 잡음, 3 = 시간 초과
+            (err) => resolve({
+                error: err.code === 1 ? "위치 권한을 켜 줘"
+                    : err.code === 3 ? "시간 초과, 다시 눌러 줘"
+                    : "위치를 못 찾았어",
+            }),
+            { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 }
+        );
+    });
+}
+
+// "동작 줄이기"를 켠 사람에게는 폭죽을 보여 주지 않아요
+const reduceMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
 // 지역 화면. { } 안의 값들은 App이 넘겨주는 props예요 (C 함수의 매개변수처럼)
 // region: 보여줄 지역, stamped: 도장이 있는지, completed: 스페셜 플레이스를 찾았는지
 // onStamp: 도장 찍혔다고 App에 알리는 함수, onSpecial: 스페셜을 찾았다고 알리는 함수
@@ -99,73 +125,125 @@ function RegionScreen({ region, stamped, completed, onStamp, onSpecial, onBack }
     const [showSpecial, setShowSpecial] = useState(false);
     const [specialMsg, setSpecialMsg] = useState("");
 
+    // 아래 "스페셜 플레이스" 버튼에 잠깐 뜨는 안내 ("도장부터 찍어 줘!" 등)
+    const [specialHint, setSpecialHint] = useState("");
+
     // 정밀 경계를 연달아 못 받은 횟수. 두 번째부터는 새로고침을 권해요 (브라우저가 실패를 기억할 수 있어서)
     const preciseFails = useRef(0);
 
+    // 위치를 묻는 중인지. 묻는 중에 또 눌러도 한 번만 물어요
+    const busy = useRef(false);
+
+    // 스페셜 창의 어두운 배경. 폭죽 캔버스를 여기에 넣어요
+    const overlayRef = useRef(null);
+
+    // 안내 문구를 잠깐 보여 주고 지워요. 지우기 전에 새 문구가 오면 예전 타이머는 취소해요
+    // (그래서 같은 안내가 다시 나와도 "눌렀더니 반응이 있네"가 보여요)
+    const timers = useRef({});
+    function flash(setter, key, text, ms = 3000) {
+        clearTimeout(timers.current[key]);
+        setter(text);
+        timers.current[key] = setTimeout(() => setter(""), ms);
+    }
+
     // 도장 찍기: 지금 위치가 지역 범위 안이면 App에 알려서 저장하게 해요
-    function stamp() {
-        if (stamped) return;
+    async function stamp() {
+        if (stamped) {
+            flash(setMessage, "stamp", "이미 찍었어!", 1500);
+            return;
+        }
+        if (busy.current) return;
+
+        // 시험 모드(localhost)에서는 위치를 묻지 않고 바로 찍혀요
+        if (TEST_MODE) {
+            onStamp();
+            return;
+        }
+
+        busy.current = true;
+        clearTimeout(timers.current.stamp);
         setMessage("위치 확인 중...");
+        const pos = await getPosition();
+        if (pos.error) {
+            busy.current = false;
+            flash(setMessage, "stamp", pos.error);
+            return;
+        }
 
-        navigator.geolocation.getCurrentPosition(
-            async (pos) => {
-                // pos.coords.latitude, pos.coords.longitude를 한 번에 꺼내요
-                const { latitude, longitude } = pos.coords;
-                // 경계 확인이 끝날 때까지 기다려요 (await는 "끝날 때까지 기다리기")
-                // 인터넷이 약해 경계 파일을 못 받으면 이유를 잠깐 보여줘요. 버튼을 다시 누르면 다시 시도해요
-                let result = { ok: true, where: null }; // 시험 모드에서는 어디서든 찍혀요
-                if (!TEST_MODE) {
-                    try {
-                        result = await isInside(region, latitude, longitude);
-                        preciseFails.current = 0;
-                    } catch {
-                        const why = await explainError();
-                        preciseFails.current += 1;
-                        setMessage(
-                            why.canReload ? "새 버전이 나왔어. 새로고침해 줘"
-                            : preciseFails.current >= 2 ? "계속 안 되면 새로고침해 줘"
-                            : "불러오지 못했어. 다시 눌러 줘"
-                        );
-                        setTimeout(() => setMessage(""), 3000);
-                        return;
-                    }
-                }
+        // 경계 확인이 끝날 때까지 기다려요 (await는 "끝날 때까지 기다리기")
+        // 인터넷이 약해 경계 파일을 못 받으면 이유를 잠깐 보여줘요. 버튼을 다시 누르면 다시 시도해요
+        let result;
+        try {
+            result = await isInside(region, pos.lat, pos.lng);
+            preciseFails.current = 0;
+        } catch {
+            const why = await explainError();
+            preciseFails.current += 1;
+            busy.current = false;
+            flash(setMessage, "stamp",
+                why.canReload ? "새 버전이 나왔어. 새로고침해 줘"
+                : preciseFails.current >= 2 ? "계속 안 되면 새로고침해 줘"
+                : "불러오지 못했어. 다시 눌러 줘"
+            );
+            return;
+        }
+        busy.current = false;
 
-                if (result.ok) {
-                    onStamp();
-                    setMessage("");
-                } else {
-                    // 다른 지역 안이면 지금 어디인지 알려줘요 (예: 남이섬에서 가평을 누르면 "지금 위치: 춘천시")
-                    setMessage(result.where ? `지금 위치: ${result.where}` : "아직 도착 전이야!");
-                    setTimeout(() => setMessage(""), result.where ? 3000 : 2000);
-                }
-            },
-            () => {
-                setMessage("위치를 못 찾았어");
-                setTimeout(() => setMessage(""), 2000);
-            }
-        );
+        if (result.ok) {
+            onStamp();
+            setMessage("");
+        } else {
+            // 다른 지역 안이면 지금 어디인지 알려줘요 (예: 남이섬에서 가평을 누르면 "지금 위치: 춘천시")
+            flash(setMessage, "stamp", result.where ? `지금 위치: ${result.where}` : "아직 도착 전이야!");
+        }
+    }
+
+    // 아래 "스페셜 플레이스" 버튼: 열 수 없을 때도 왜 안 열리는지 알려줘요
+    function openSpecial() {
+        if (!region.special) flash(setSpecialHint, "hint", "아직 준비 중이야", 2000);
+        else if (!stamped) flash(setSpecialHint, "hint", "도장부터 찍어 줘!", 2000);
+        else setShowSpecial(true);
+    }
+
+    // 스페셜을 새로 완성한 순간: 저장하고 폭죽을 터뜨려요
+    function complete() {
+        onSpecial();
+        setSpecialMsg("");
+        if (reduceMotion()) return;
+        // 폭죽 코드는 이때 처음 받아요 (첫 화면 용량이 늘지 않게). 못 받아도 완성은 이미 저장됐어요
+        import("./confetti.js")
+            .then((m) => overlayRef.current && m.launchConfetti(overlayRef.current))
+            .catch(() => {});
     }
 
     // 찾았다!: 지금 위치가 스페셜 플레이스에서 인증 반지름(기본 200m) 안이면 완성. 아니면 남은 거리를 힌트로 보여줘요
-    function found() {
-        if (completed) return;
+    async function found() {
+        if (completed) {
+            flash(setSpecialMsg, "special", "이미 찾았어!", 1500);
+            return;
+        }
+        if (busy.current) return;
+
+        // 시험 모드(localhost)에서는 위치를 묻지 않고 바로 완성돼요
+        if (TEST_MODE) {
+            complete();
+            return;
+        }
+
+        busy.current = true;
+        clearTimeout(timers.current.special);
         setSpecialMsg("위치 확인 중...");
-        navigator.geolocation.getCurrentPosition(
-            (pos) => {
-                const d = distance(pos.coords.latitude, pos.coords.longitude,
-                                   region.special.lat, region.special.lng);
-                // 인증 반지름: 장소에 radius가 있으면 그 값, 없으면 200m (??는 "값이 없으면 뒤의 것")
-                const limit = region.special.radius ?? 200;
-                if (TEST_MODE || d <= limit) {
-                    onSpecial();
-                    setSpecialMsg("");
-                } else {
-                    setSpecialMsg(`아직 ${Math.round(d)}m 남았어!`);
-                }
-            },
-            () => setSpecialMsg("위치를 못 찾았어")
-        );
+        const pos = await getPosition();
+        busy.current = false;
+        if (pos.error) {
+            flash(setSpecialMsg, "special", pos.error);
+            return;
+        }
+        const d = distance(pos.lat, pos.lng, region.special.lat, region.special.lng);
+        // 인증 반지름: 장소에 radius가 있으면 그 값, 없으면 200m (??는 "값이 없으면 뒤의 것")
+        const limit = region.special.radius ?? 200;
+        if (d <= limit) complete();
+        else flash(setSpecialMsg, "special", `아직 ${Math.round(d)}m 남았어!`);
     }
 
     return (
@@ -199,16 +277,16 @@ function RegionScreen({ region, stamped, completed, onStamp, onSpecial, onBack }
                 <button onClick={stamp}>
                     {message || (stamped ? "도장!" : "도장 찍기")}
                 </button>
-                {/* 도장이 있고 스페셜이 정해진 지역만 열려요 */}
-                <button disabled={!stamped || !region.special} onClick={() => setShowSpecial(true)}>
-                    {completed ? "완성!" : region.special ? "스페셜 플레이스" : "준비 중"}
+                {/* 도장이 있고 스페셜이 정해진 지역만 열려요. 못 열 때는 흐리게 보이고, 누르면 이유가 떠요 */}
+                <button className={!stamped || !region.special ? "off" : ""} onClick={openSpecial}>
+                    {specialHint || (completed ? "완성!" : region.special ? "스페셜 플레이스" : "준비 중")}
                 </button>
             </div>
 
             {/* 스페셜 사진 창: showSpecial이 참일 때만 그려요 */}
             {/* 바깥(어두운 부분)을 누르면 닫히고, 카드 안은 stopPropagation()으로 막아서 안 닫혀요 */}
             {showSpecial && (
-                <div id="special-overlay" onClick={() => setShowSpecial(false)}>
+                <div id="special-overlay" ref={overlayRef} onClick={() => setShowSpecial(false)}>
                     <div id="special-card" onClick={(e) => e.stopPropagation()}>
                         <div id="special-photo" style={{ backgroundImage: `url(${region.special.photo})` }} />
                         {/* 사진 출처: credit이 적혀 있을 때만 보여줘요 */}
