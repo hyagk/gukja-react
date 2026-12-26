@@ -12,6 +12,14 @@ const NATIONAL_TOTAL = provinces.reduce((sum, p) => sum + p.total, 0);
 // 내 컴퓨터에서만: 161이 맞는지 확인해요. 권역 total을 잘못 고치면 콘솔에 경고가 떠요
 if (import.meta.env.DEV && NATIONAL_TOTAL !== 161) console.warn("전국 지역 수가 161이 아니에요:", NATIONAL_TOTAL);
 
+// 진행률 글자: 0곳이면 "0%", 다 가면 "100%", 그 사이는 "0.6%"처럼 소수점 한 자리
+// toFixed(1)은 숫자를 소수점 한 자리 글자로 바꿔 줘요 (반올림)
+function percentText(visited, total) {
+    if (visited === 0) return "0%";
+    if (visited === total) return "100%";
+    return ((visited / total) * 100).toFixed(1) + "%";
+}
+
 // 전체 관리: 도장 기록, 진행률, 지금 어느 화면인지
 function App() {
     // 고른 권역. null이면 전국 지도
@@ -46,9 +54,10 @@ function App() {
 
     // 진행률: 가벼운 목록(regionIndex)으로 간 곳을 세서, 권역 파일을 안 받아도 첫 화면에 바로 보여요
     // 기준은 글이 있는 곳 수가 아니라 전국 161곳이에요 (NATIONAL_TOTAL)
-    // 내림(floor)을 써서 다 채우기 전에는 100%가 안 되게 하고, 1곳이라도 가면 최소 1%로 보여줘요
+    // 글자는 소수점 한 자리라 한 곳만 가도 꼭 올라가요 (161곳에서 한 곳은 약 0.6%)
+    // 막대는 반올림하지 않은 실제 비율만큼 차요
     const visited = regionIndex.filter((r) => stamps[r.id]).length;
-    const percent = visited === 0 ? 0 : Math.max(1, Math.floor((visited / NATIONAL_TOTAL) * 100));
+    const ratio = (visited / NATIONAL_TOTAL) * 100;
 
     // 권역 열기: 아직 안 받은 권역이면 불러와요
     async function openProvince(p) {
@@ -91,9 +100,9 @@ function App() {
         <>
             {/* 맨 위 진행률 바: 두 화면 모두에 보여요 */}
             <div id="top">
-                <span id="progress-label">전국 {percent}%</span>
+                <span id="progress-label">전국 {percentText(visited, NATIONAL_TOTAL)}</span>
                 <div id="bar">
-                    <div id="bar-fill" style={{ width: `${percent}%` }} />
+                    <div id="bar-fill" style={{ width: `${ratio}%` }} />
                 </div>
             </div>
 
